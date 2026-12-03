@@ -156,3 +156,41 @@ class Cli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Projects(unittest.TestCase):
+    def test_reads_bundle_written_by_the_web_page(self):
+        from geotrace import project as proj
+        p, files = proj.read_bundle(ROOT / "tests" / "bundles" / "web.geotrace")
+        self.assertEqual([n for n, _ in files], ["campus-1.jpg", "campus-3.webp", "park-weekend.heic", "screenshot-no-gps.jpg"])
+        self.assertEqual(files[0][1], (FX / "campus-1.jpg").read_bytes())
+        self.assertEqual(p["pins"][0]["name"], "Library")
+        self.assertEqual(p["version"], 2)
+
+    def test_hand_placed_and_pins(self):
+        from geotrace import project as proj
+        p = {"pins": [{"id": "m-1", "lat": 1.0, "lon": 2.0, "name": "X"}],
+             "moved": {"screenshot-no-gps.jpg": {"lat": 43.24, "lon": 76.93}}}
+        built = proj.build_places(photos(), p)
+        self.assertEqual(built[-1], {"id": "m-1", "lat": 1.0, "lon": 2.0, "photos": [], "first": None, "last": None, "devices": [], "name": "X"})
+        self.assertTrue(any(pl["photos"] == ["screenshot-no-gps.jpg"] for pl in built))
+
+    def test_measurements(self):
+        from geotrace import project as proj
+        sq = [[0, 0], [0, 0.01], [0.01, 0.01], [0.01, 0]]       # ~1.11 km square at the equator
+        self.assertAlmostEqual(proj.polygon_area(sq) / 1e6, 1.2364, places=3)
+        self.assertAlmostEqual(proj.path_length([[0, 0], [0, 1]]) / 1000, 111.195, places=2)
+        self.assertEqual(proj.fmt_distance(950), "950 m")
+        self.assertEqual(proj.fmt_area(2.5e6), "2.50 km²")
+
+    def test_cli_save_and_reopen(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "t.geotrace")
+            code, text, _ = Cli.run_cli(self, str(FX), "--save", out)
+            self.assertEqual(code, 0)
+            code, text, _ = Cli.run_cli(self, out, "--json")
+            self.assertEqual(len(json.loads(text)["photos"]), 13)
+            code, text, _ = Cli.run_cli(self, str(ROOT / "tests" / "bundles" / "web.geotrace"))
+            self.assertIn("your pin", text)
+            self.assertIn("[Library, Uni]", text)
+            self.assertIn("campus", text)

@@ -276,7 +276,7 @@ export function toGeojson(places, project = null) {
   return { type: "FeatureCollection", features: places.map((pl) => {
     const c = cat(project, pl.id);
     return { type: "Feature", geometry: { type: "Point", coordinates: [pl.lon, pl.lat] },
-      properties: { id: pl.id, category: c ? c.name : null, "marker-color": c ? c.color : "#8a8a94",
+      properties: { id: pl.id, name: pl.name || null, category: c ? c.name : null, "marker-color": c ? c.color : "#8a8a94",
         note: ((project || {}).notes || {})[pl.id] || "", photos: pl.photos, count: pl.photos.length,
         first: pl.first, last: pl.last, devices: pl.devices } };
   }) };
@@ -298,10 +298,10 @@ export function toKml(places, project = null, title = "geotrace") {
     out.push(`<Folder><name>${esc(c ? c.name : "Uncategorised")}</name>`);
     for (const pl of pls) {
       const note = (project.notes || {})[pl.id] || "";
-      let desc = `${pl.photos.length} photo(s): ${pl.photos.join(", ")}`;
+      let desc = pl.photos.length ? `${pl.photos.length} photo(s): ${pl.photos.join(", ")}` : "Pin you placed";
       if (pl.first) desc += `\nFrom ${pl.first} to ${pl.last}`;
       if (note) desc += `\nNote: ${note}`;
-      out.push(`<Placemark><name>${esc(c ? c.name : pl.id)}</name><description>${esc(desc)}</description>` +
+      out.push(`<Placemark><name>${esc(pl.name || (c ? c.name : pl.id))}</name><description>${esc(desc)}</description>` +
         `<styleUrl>#${c ? "c-" + esc(c.id) : "none"}</styleUrl><Point><coordinates>${pl.lon},${pl.lat},0</coordinates></Point></Placemark>`);
     }
     out.push("</Folder>");
@@ -327,3 +327,46 @@ export function toCsv(photos, places, project = null) {
   }
   return lines.join("\n") + "\n";
 }
+
+// --- projects (mirrors geotrace/project.py) ----------------------------------------------
+
+export const VERSION = 2;
+export const blankProject = () => ({ version: VERSION, categories: [], assign: {}, notes: {}, pins: [], moved: {}, drawings: [] });
+export function normalizeProject(p) {
+  const out = blankProject();
+  for (const k of Object.keys(out)) if (p && k in p && k !== "version") out[k] = p[k];
+  return out;
+}
+
+export function applyProject(photos, project) {
+  const moved = (project || {}).moved || {};
+  return photos.map((ph) => {
+    const m = moved[ph.name];
+    return m && typeof m.lat === "number" && typeof m.lon === "number" ? { ...ph, lat: r7(m.lat), lon: r7(m.lon), manual: true } : ph;
+  });
+}
+
+export function buildPlaces(photos, project, radius = RADIUS_M) {
+  const pls = group(applyProject(photos, project), radius);
+  for (const pin of (project || {}).pins || [])
+    pls.push({ id: pin.id, lat: pin.lat, lon: pin.lon, photos: [], first: null, last: null, devices: [], name: pin.name || "" });
+  return pls;
+}
+
+const EARTH_R = 6371008.8, RAD = Math.PI / 180;
+export function pathLength(pts) {
+  let d = 0;
+  for (let i = 0; i + 1 < pts.length; i++) d += haversine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+  return d;
+}
+export function polygonArea(pts) {
+  if (pts.length < 3) return 0;
+  let t = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [la1, lo1] = pts[i], [la2, lo2] = pts[(i + 1) % pts.length];
+    t += (lo2 - lo1) * RAD * (2 + Math.sin(la1 * RAD) + Math.sin(la2 * RAD));
+  }
+  return Math.abs((t * EARTH_R * EARTH_R) / 2);
+}
+export const fmtDistance = (m) => (m < 1000 ? `${m.toFixed(0)} m` : `${(m / 1000).toFixed(2)} km`);
+export const fmtArea = (m2) => (m2 < 1e5 ? `${m2.toFixed(0)} m²` : `${(m2 / 1e6).toFixed(2)} km²`);

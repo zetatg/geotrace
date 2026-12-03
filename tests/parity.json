@@ -365,6 +365,7 @@
     },
     "properties": {
      "id": "43.2380,76.9455",
+     "name": null,
      "category": "Home & <family>",
      "marker-color": "#f2555a",
      "note": "",
@@ -392,6 +393,7 @@
     },
     "properties": {
      "id": "43.2349,76.9095",
+     "name": null,
      "category": "Uni",
      "marker-color": "#5ab4f2",
      "note": "IITU, \"main\" building",
@@ -420,6 +422,7 @@
     },
     "properties": {
      "id": "43.2566,76.9286",
+     "name": null,
      "category": null,
      "marker-color": "#8a8a94",
      "note": "",
@@ -445,6 +448,7 @@
     },
     "properties": {
      "id": "43.2330,76.9750",
+     "name": null,
      "category": null,
      "marker-color": "#8a8a94",
      "note": "",
@@ -470,6 +474,7 @@
     },
     "properties": {
      "id": "51.1283,71.4305",
+     "name": null,
      "category": null,
      "marker-color": "#8a8a94",
      "note": "",
@@ -495,6 +500,7 @@
     },
     "properties": {
      "id": "51.1325,71.4036",
+     "name": null,
      "category": null,
      "marker-color": "#8a8a94",
      "note": "",
@@ -520,6 +526,7 @@
     },
     "properties": {
      "id": "43.2930,68.2700",
+     "name": null,
      "category": null,
      "marker-color": "#8a8a94",
      "note": "",
@@ -576,5 +583,690 @@
   "park-weekend.heic": "Apple iPhone 15 Pro",
   "screenshot-no-gps.jpg": "Apple iPhone 15 Pro",
   "turkistan.tif": "Apple iPhone 15 Pro"
- }
+ },
+ "normalized": {
+  "version": 2,
+  "categories": [],
+  "assign": {},
+  "notes": {},
+  "pins": [],
+  "moved": {},
+  "drawings": []
+ },
+ "applied": [
+  {
+   "name": "astana-baiterek.jpg",
+   "format": "JPEG",
+   "make": "Canon",
+   "model": "Canon EOS R6",
+   "software": "Adobe Lightroom Classic 13.2 (Windows)",
+   "taken": "2026:05:02 12:00:30",
+   "offset": "+05:00",
+   "lens": "RF24-105mm F4 L IS USM",
+   "serial": "082021001234",
+   "owner": "A. Example",
+   "width": 4032,
+   "height": 3024,
+   "lat": 51.1283,
+   "lon": 71.4305,
+   "alt": 352.0,
+   "direction": 10.0,
+   "gps_time": "2026-05-02 07:00:30 UTC"
+  },
+  {
+   "name": "astana-khan-shatyr.jpg",
+   "format": "JPEG",
+   "make": "Canon",
+   "model": "Canon EOS R6",
+   "software": "Adobe Lightroom Classic 13.2 (Windows)",
+   "taken": "2026:05:02 19:45:10",
+   "offset": "+05:00",
+   "lens": "RF24-105mm F4 L IS USM",
+   "serial": "082021001234",
+   "width": 4032,
+   "height": 3024,
+   "lat": 51.1325,
+   "lon": 71.4036,
+   "alt": 350.0,
+   "gps_time": "2026-05-02 14:45:10 UTC"
+  },
+  {
+   "name": "cafe.jpg",
+   "format": "JPEG",
+   "make": "Apple",
+   "model": "iPhone 15 Pro",
+   "software": "17.4.1",
+   "taken": "2026:03:19 18:30:10",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.2566123,
+   "lon": 76.9286,
+   "alt": 790.0,
+   "direction": 300.0,
+   "gps_time": "2026-03-19 13:30:10 UTC",
+   "manual": true
+  },
+  {
+   "name": "campus-1.jpg",
+   "format": "JPEG",
+   "make": "Apple",
+   "model": "iPhone 15 Pro",
+   "software": "17.4.1",
+   "taken": "2026:03:16 10:15:00",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.2349,
+   "lon": 76.9095,
+   "alt": 870.0,
+   "direction": 95.0,
+   "gps_time": "2026-03-16 05:15:00 UTC"
+  },
+  {
+   "name": "campus-2.jpg",
+   "format": "JPEG",
+   "make": "Apple",
+   "model": "iPhone 15 Pro",
+   "software": "17.4.1",
+   "taken": "2026:03:17 13:40:22",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.23502,
+   "lon": 76.90961,
+   "alt": 869.5,
+   "gps_time": "2026-03-17 08:40:22 UTC"
+  },
+  {
+   "name": "campus-3.webp",
+   "format": "WebP",
+   "make": "Samsung",
+   "model": "Galaxy S23",
+   "taken": "2026:03:18 16:05:51",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.23485,
+   "lon": 76.9094,
+   "gps_time": "2026-03-18 11:05:51 UTC"
+  },
+  {
+   "name": "clean.jpg",
+   "format": "JPEG"
+  },
+  {
+   "name": "kok-tobe.png",
+   "format": "PNG",
+   "make": "Samsung",
+   "model": "Galaxy S23",
+   "taken": "2026:04:12 17:20:00",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.233,
+   "lon": 76.975,
+   "alt": 1100.0,
+   "gps_time": "2026-04-12 12:20:00 UTC"
+  },
+  {
+   "name": "notes.txt",
+   "format": null
+  },
+  {
+   "name": "park-evening-1.jpg",
+   "format": "JPEG",
+   "make": "Apple",
+   "model": "iPhone 15 Pro",
+   "software": "17.4.1",
+   "taken": "2026:03:14 21:42:05",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.238,
+   "lon": 76.9455,
+   "alt": 812.4,
+   "direction": 214.5,
+   "gps_time": "2026-03-14 16:42:05 UTC"
+  },
+  {
+   "name": "park-evening-2.jpg",
+   "format": "JPEG",
+   "make": "Apple",
+   "model": "iPhone 15 Pro",
+   "software": "17.4.1",
+   "taken": "2026:03:21 22:10:40",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.23815,
+   "lon": 76.94562,
+   "alt": 811.0,
+   "direction": 190.0,
+   "gps_time": "2026-03-21 17:10:40 UTC",
+   "thumbnail": true
+  },
+  {
+   "name": "park-weekend.heic",
+   "format": "HEIC",
+   "make": "Apple",
+   "model": "iPhone 15 Pro",
+   "software": "17.4.1",
+   "taken": "2026:04:05 11:03:12",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.2379,
+   "lon": 76.9454,
+   "alt": 813.2,
+   "direction": 33.0,
+   "gps_time": "2026-04-05 06:03:12 UTC"
+  },
+  {
+   "name": "screenshot-no-gps.jpg",
+   "format": "JPEG",
+   "make": "Apple",
+   "model": "iPhone 15 Pro",
+   "software": "17.4.1",
+   "taken": "2026:06:01 09:00:00",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.24,
+   "lon": 76.93,
+   "manual": true
+  },
+  {
+   "name": "turkistan.tif",
+   "format": "TIFF",
+   "make": "Apple",
+   "model": "iPhone 15 Pro",
+   "software": "17.5",
+   "taken": "2026:06:20 08:15:00",
+   "offset": "+05:00",
+   "width": 4032,
+   "height": 3024,
+   "lat": 43.293,
+   "lon": 68.27,
+   "alt": -20.5,
+   "gps_time": "2026-06-20 03:15:00 UTC"
+  }
+ ],
+ "built": [
+  {
+   "id": "43.2380,76.9455",
+   "lat": 43.238,
+   "lon": 76.9455,
+   "photos": [
+    "park-evening-1.jpg",
+    "park-evening-2.jpg",
+    "park-weekend.heic"
+   ],
+   "first": "2026:03:14 21:42:05",
+   "last": "2026:04:05 11:03:12",
+   "devices": [
+    "Apple iPhone 15 Pro"
+   ]
+  },
+  {
+   "id": "43.2349,76.9095",
+   "lat": 43.2349,
+   "lon": 76.9095,
+   "photos": [
+    "campus-1.jpg",
+    "campus-2.jpg",
+    "campus-3.webp"
+   ],
+   "first": "2026:03:16 10:15:00",
+   "last": "2026:03:18 16:05:51",
+   "devices": [
+    "Apple iPhone 15 Pro",
+    "Samsung Galaxy S23"
+   ]
+  },
+  {
+   "id": "43.2566,76.9286",
+   "lat": 43.2566123,
+   "lon": 76.9286,
+   "photos": [
+    "cafe.jpg"
+   ],
+   "first": "2026:03:19 18:30:10",
+   "last": "2026:03:19 18:30:10",
+   "devices": [
+    "Apple iPhone 15 Pro"
+   ]
+  },
+  {
+   "id": "43.2330,76.9750",
+   "lat": 43.233,
+   "lon": 76.975,
+   "photos": [
+    "kok-tobe.png"
+   ],
+   "first": "2026:04:12 17:20:00",
+   "last": "2026:04:12 17:20:00",
+   "devices": [
+    "Samsung Galaxy S23"
+   ]
+  },
+  {
+   "id": "51.1283,71.4305",
+   "lat": 51.1283,
+   "lon": 71.4305,
+   "photos": [
+    "astana-baiterek.jpg"
+   ],
+   "first": "2026:05:02 12:00:30",
+   "last": "2026:05:02 12:00:30",
+   "devices": [
+    "Canon EOS R6"
+   ]
+  },
+  {
+   "id": "51.1325,71.4036",
+   "lat": 51.1325,
+   "lon": 71.4036,
+   "photos": [
+    "astana-khan-shatyr.jpg"
+   ],
+   "first": "2026:05:02 19:45:10",
+   "last": "2026:05:02 19:45:10",
+   "devices": [
+    "Canon EOS R6"
+   ]
+  },
+  {
+   "id": "43.2400,76.9300",
+   "lat": 43.24,
+   "lon": 76.93,
+   "photos": [
+    "screenshot-no-gps.jpg"
+   ],
+   "first": "2026:06:01 09:00:00",
+   "last": "2026:06:01 09:00:00",
+   "devices": [
+    "Apple iPhone 15 Pro"
+   ]
+  },
+  {
+   "id": "43.2930,68.2700",
+   "lat": 43.293,
+   "lon": 68.27,
+   "photos": [
+    "turkistan.tif"
+   ],
+   "first": "2026:06:20 08:15:00",
+   "last": "2026:06:20 08:15:00",
+   "devices": [
+    "Apple iPhone 15 Pro"
+   ]
+  },
+  {
+   "id": "m-1",
+   "lat": 43.2361,
+   "lon": 76.9101,
+   "photos": [],
+   "first": null,
+   "last": null,
+   "devices": [],
+   "name": "Library"
+  }
+ ],
+ "geojson_v2": {
+  "type": "FeatureCollection",
+  "features": [
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      76.9455,
+      43.238
+     ]
+    },
+    "properties": {
+     "id": "43.2380,76.9455",
+     "name": null,
+     "category": null,
+     "marker-color": "#8a8a94",
+     "note": "",
+     "photos": [
+      "park-evening-1.jpg",
+      "park-evening-2.jpg",
+      "park-weekend.heic"
+     ],
+     "count": 3,
+     "first": "2026:03:14 21:42:05",
+     "last": "2026:04:05 11:03:12",
+     "devices": [
+      "Apple iPhone 15 Pro"
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      76.9095,
+      43.2349
+     ]
+    },
+    "properties": {
+     "id": "43.2349,76.9095",
+     "name": null,
+     "category": null,
+     "marker-color": "#8a8a94",
+     "note": "",
+     "photos": [
+      "campus-1.jpg",
+      "campus-2.jpg",
+      "campus-3.webp"
+     ],
+     "count": 3,
+     "first": "2026:03:16 10:15:00",
+     "last": "2026:03:18 16:05:51",
+     "devices": [
+      "Apple iPhone 15 Pro",
+      "Samsung Galaxy S23"
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      76.9286,
+      43.2566123
+     ]
+    },
+    "properties": {
+     "id": "43.2566,76.9286",
+     "name": null,
+     "category": null,
+     "marker-color": "#8a8a94",
+     "note": "",
+     "photos": [
+      "cafe.jpg"
+     ],
+     "count": 1,
+     "first": "2026:03:19 18:30:10",
+     "last": "2026:03:19 18:30:10",
+     "devices": [
+      "Apple iPhone 15 Pro"
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      76.975,
+      43.233
+     ]
+    },
+    "properties": {
+     "id": "43.2330,76.9750",
+     "name": null,
+     "category": null,
+     "marker-color": "#8a8a94",
+     "note": "",
+     "photos": [
+      "kok-tobe.png"
+     ],
+     "count": 1,
+     "first": "2026:04:12 17:20:00",
+     "last": "2026:04:12 17:20:00",
+     "devices": [
+      "Samsung Galaxy S23"
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      71.4305,
+      51.1283
+     ]
+    },
+    "properties": {
+     "id": "51.1283,71.4305",
+     "name": null,
+     "category": null,
+     "marker-color": "#8a8a94",
+     "note": "",
+     "photos": [
+      "astana-baiterek.jpg"
+     ],
+     "count": 1,
+     "first": "2026:05:02 12:00:30",
+     "last": "2026:05:02 12:00:30",
+     "devices": [
+      "Canon EOS R6"
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      71.4036,
+      51.1325
+     ]
+    },
+    "properties": {
+     "id": "51.1325,71.4036",
+     "name": null,
+     "category": null,
+     "marker-color": "#8a8a94",
+     "note": "",
+     "photos": [
+      "astana-khan-shatyr.jpg"
+     ],
+     "count": 1,
+     "first": "2026:05:02 19:45:10",
+     "last": "2026:05:02 19:45:10",
+     "devices": [
+      "Canon EOS R6"
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      76.93,
+      43.24
+     ]
+    },
+    "properties": {
+     "id": "43.2400,76.9300",
+     "name": null,
+     "category": null,
+     "marker-color": "#8a8a94",
+     "note": "",
+     "photos": [
+      "screenshot-no-gps.jpg"
+     ],
+     "count": 1,
+     "first": "2026:06:01 09:00:00",
+     "last": "2026:06:01 09:00:00",
+     "devices": [
+      "Apple iPhone 15 Pro"
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      68.27,
+      43.293
+     ]
+    },
+    "properties": {
+     "id": "43.2930,68.2700",
+     "name": null,
+     "category": null,
+     "marker-color": "#8a8a94",
+     "note": "",
+     "photos": [
+      "turkistan.tif"
+     ],
+     "count": 1,
+     "first": "2026:06:20 08:15:00",
+     "last": "2026:06:20 08:15:00",
+     "devices": [
+      "Apple iPhone 15 Pro"
+     ]
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      76.9101,
+      43.2361
+     ]
+    },
+    "properties": {
+     "id": "m-1",
+     "name": "Library",
+     "category": "Uni",
+     "marker-color": "#5ab4f2",
+     "note": "library",
+     "photos": [],
+     "count": 0,
+     "first": null,
+     "last": null,
+     "devices": []
+    }
+   }
+  ]
+ },
+ "kml_v2": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<kml xmlns=\"http://www.opengis.net/kml/2.2\"><Document>\n<name>geotrace</name>\n<Style id=\"none\"><IconStyle><color>ff948a8a</color></IconStyle></Style>\n<Style id=\"c-c1\"><IconStyle><color>fff2b45a</color></IconStyle></Style>\n<Folder><name>Uni</name>\n<Placemark><name>Library</name><description>Pin you placed\nNote: library</description><styleUrl>#c-c1</styleUrl><Point><coordinates>76.9101,43.2361,0</coordinates></Point></Placemark>\n</Folder>\n<Folder><name>Uncategorised</name>\n<Placemark><name>43.2380,76.9455</name><description>3 photo(s): park-evening-1.jpg, park-evening-2.jpg, park-weekend.heic\nFrom 2026:03:14 21:42:05 to 2026:04:05 11:03:12</description><styleUrl>#none</styleUrl><Point><coordinates>76.9455,43.238,0</coordinates></Point></Placemark>\n<Placemark><name>43.2349,76.9095</name><description>3 photo(s): campus-1.jpg, campus-2.jpg, campus-3.webp\nFrom 2026:03:16 10:15:00 to 2026:03:18 16:05:51</description><styleUrl>#none</styleUrl><Point><coordinates>76.9095,43.2349,0</coordinates></Point></Placemark>\n<Placemark><name>43.2566,76.9286</name><description>1 photo(s): cafe.jpg\nFrom 2026:03:19 18:30:10 to 2026:03:19 18:30:10</description><styleUrl>#none</styleUrl><Point><coordinates>76.9286,43.2566123,0</coordinates></Point></Placemark>\n<Placemark><name>43.2330,76.9750</name><description>1 photo(s): kok-tobe.png\nFrom 2026:04:12 17:20:00 to 2026:04:12 17:20:00</description><styleUrl>#none</styleUrl><Point><coordinates>76.975,43.233,0</coordinates></Point></Placemark>\n<Placemark><name>51.1283,71.4305</name><description>1 photo(s): astana-baiterek.jpg\nFrom 2026:05:02 12:00:30 to 2026:05:02 12:00:30</description><styleUrl>#none</styleUrl><Point><coordinates>71.4305,51.1283,0</coordinates></Point></Placemark>\n<Placemark><name>51.1325,71.4036</name><description>1 photo(s): astana-khan-shatyr.jpg\nFrom 2026:05:02 19:45:10 to 2026:05:02 19:45:10</description><styleUrl>#none</styleUrl><Point><coordinates>71.4036,51.1325,0</coordinates></Point></Placemark>\n<Placemark><name>43.2400,76.9300</name><description>1 photo(s): screenshot-no-gps.jpg\nFrom 2026:06:01 09:00:00 to 2026:06:01 09:00:00</description><styleUrl>#none</styleUrl><Point><coordinates>76.93,43.24,0</coordinates></Point></Placemark>\n<Placemark><name>43.2930,68.2700</name><description>1 photo(s): turkistan.tif\nFrom 2026:06:20 08:15:00 to 2026:06:20 08:15:00</description><styleUrl>#none</styleUrl><Point><coordinates>68.27,43.293,0</coordinates></Point></Placemark>\n</Folder>\n</Document></kml>",
+ "project_v2": {
+  "categories": [
+   {
+    "id": "c1",
+    "name": "Uni",
+    "color": "#5ab4f2"
+   }
+  ],
+  "assign": {
+   "m-1": "c1"
+  },
+  "notes": {
+   "m-1": "library"
+  },
+  "pins": [
+   {
+    "id": "m-1",
+    "lat": 43.2361,
+    "lon": 76.9101,
+    "name": "Library"
+   }
+  ],
+  "moved": {
+   "screenshot-no-gps.jpg": {
+    "lat": 43.24,
+    "lon": 76.93
+   },
+   "cafe.jpg": {
+    "lat": 43.25661234567,
+    "lon": 76.9286
+   },
+   "bad.jpg": {
+    "lat": "x"
+   }
+  },
+  "drawings": []
+ },
+ "measures": [
+  {
+   "pts": [
+    [
+     43.234,
+     76.908
+    ],
+    [
+     43.236,
+     76.908
+    ],
+    [
+     43.236,
+     76.911
+    ],
+    [
+     43.234,
+     76.911
+    ]
+   ],
+   "length": 687.8099684110987,
+   "area": 54048.2892303364,
+   "fl": "688 m",
+   "fa": "54048 m²"
+  },
+  {
+   "pts": [
+    [
+     51.1283,
+     71.4305
+    ],
+    [
+     43.238,
+     76.9455
+    ],
+    [
+     43.293,
+     68.27
+    ]
+   ],
+   "length": 1672828.51863871,
+   "area": 286027232933.4981,
+   "fl": "1672.83 km",
+   "fa": "286027.23 km²"
+  },
+  {
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "length": 222390.1604670658,
+   "area": 6181859072.589968,
+   "fl": "222.39 km",
+   "fa": "6181.86 km²"
+  },
+  {
+   "pts": [
+    [
+     1,
+     1
+    ]
+   ],
+   "length": 0,
+   "area": 0.0,
+   "fl": "0 m",
+   "fa": "0 m²"
+  }
+ ]
 }

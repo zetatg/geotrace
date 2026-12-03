@@ -20,24 +20,53 @@ Open it from GitHub Pages or a local server (`python -m http.server` inside `doc
 Double-clicking `index.html` won't work: browsers block the modules, and OpenStreetMap
 refuses tile requests that don't come from a website.
 
-- **Drop photos or a whole folder:** JPEG, HEIC (iPhone), PNG, WebP and TIFF/DNG. Photos
-  taken within 75 m of each other become one pin.
-- **What these photos reveal:** how many files carry GPS, time, device, camera direction,
-  altitude, serial numbers, owner names, software, and embedded thumbnails (which can
-  still show the uncropped original).
-- **Your categories:** pins start uncategorised. Create a category with any name and
-  colour, press **Mark**, then click pins to tag them. You can also pick a category in a
-  pin's popup. Rename, recolour, hide or delete categories at any time.
-- **Pin popups:** photos, dates, devices, altitude, direction, a note field, and
-  **Google Maps** / **Street View** links (Street View opens facing the camera's direction).
-- **Filter** by date range or show only uncategorised places.
-- **Map layers:** dark and streets (OpenStreetMap) and satellite (Esri). None needs an API key.
-- **Export:** KML (import into [Google My Maps](https://www.google.com/mymaps) or open in
-  Google Earth; your categories become coloured folders), GeoJSON and CSV.
-- **Projects:** categories, colours and notes are kept in your browser. *Save project* writes
-  them to a file you can reopen later or pass to the CLI. Photos themselves are never saved.
-- **Demo photos:** a sample set with invented metadata at public places in Almaty, Astana
-  and Turkistan.
+**Photos tab**
+- Drop photos or a whole folder: JPEG, HEIC (iPhone), PNG, WebP and TIFF/DNG.
+- See what the photos reveal: GPS, time, device, camera direction, altitude, serial numbers,
+  owner names, software, and embedded thumbnails (which can still show an uncropped original).
+- **Place photos by hand:** photos without GPS are listed. Press *Place* and click where
+  one was taken.
+- **Viewer:** a gallery of every photo, with a full-size viewer showing all its metadata.
+  Use the arrow keys to step through.
+
+**Places tab**
+- **Your own categories:** pins start uncategorised. Create a category with any name and
+  colour, press **Mark**, then click pins. Rename, recolour, hide or delete categories at
+  any time.
+- Filter places by text, by date range, or show only uncategorised ones.
+- Pin popups have a note field, **Google Maps** and **Street View** links (Street View
+  opens facing the camera's direction), *Move* to correct a position, and *Reset to GPS*.
+
+**Tools tab**
+- **Overlays:**
+  - camera-direction cones (which way each photo was facing)
+  - the route between photos in time order
+  - a heatmap
+- **Draw & measure:**
+  - **Pin:** drop your own pins (no photo needed).
+  - **Measure:** distances along a path.
+  - **Line**, **Circle** and **Area:** shapes saved with their length, radius or area.
+    They're listed with a label and can be deleted.
+
+**Project tab**
+- **Save project with photos** writes one **.geotrace** file containing your photos, pins,
+  categories, notes and drawings. Open it again (or just drop it in) to continue where you
+  left off.
+- *Without photos* saves the same project as a small .json.
+- Export **KML** (import into [Google My Maps](https://www.google.com/mymaps) or open in
+  Google Earth; categories become coloured folders), **GeoJSON** and **CSV**.
+- *Forget everything on this device* wipes the browser's copy.
+
+**Around the map**
+- **Search** for a place (OpenStreetMap Nominatim) or paste coordinates. You can then drop
+  a pin there.
+- **Timeline:** shows photos per day (click a day to filter to it). Press ▶ to play through
+  the photos in order, or use ← → on the keyboard.
+- **Map layers:** dark, streets and satellite. None needs an API key.
+
+**What's stored where:** photos stay in memory and in the .geotrace files you save.
+Categories, pins, notes and drawings (no photos) are also remembered in this browser.
+Nothing is ever uploaded. The only network calls are map tiles and place search.
 
 ## CLI
 
@@ -62,6 +91,8 @@ geotrace photos/ --project geotrace-project.json --kml places.kml   # your categ
 geotrace a.jpg b.heic --geojson map.geojson --csv photos.csv
 geotrace photos/ --json
 geotrace photos/ --radius 200                  # group photos within 200 m into one place
+geotrace trip.geotrace --kml trip.kml          # open a project saved on the web page
+geotrace photos/ --save trip.geotrace          # bundle photos into a project the web page opens
 ```
 
 ## Before you share a photo
@@ -78,17 +109,22 @@ TIFF. It then walks IFD0, the Exif IFD, the GPS IFD and IFD1 (the thumbnail) in 
 order.
 
 `docs/geotrace.js` is a line-for-line JavaScript port. Tests check that both produce
-identical results, place groups and exports. The map in `docs/map.js` is a small
-dependency-free slippy map.
+identical results, place groups, projects, measurements and exports.
+
+A `.geotrace` file is a plain ZIP containing `project.json` and `photos/`. Any zip tool
+opens it. The map in `docs/map.js` is a small dependency-free slippy map.
 
 ## Code
 
 ```
 geotrace/exif.py        EXIF reader (JPEG, HEIC/HEIF/AVIF, PNG, WebP, TIFF)
 geotrace/places.py      grouping into places, carry-over of categories, GeoJSON/KML/CSV, Google links
+geotrace/project.py     projects: your pins, hand-placed photos, drawings, measurements, .geotrace files
 geotrace/__main__.py    the CLI
-docs/                   the web page: app.js (UI), geotrace.js (port of the above), map.js (map engine)
-tests/                  Python + Node tests with full Python↔JS parity; make_fixtures.py builds the test photos
+docs/                   the web page: app.js (UI), geotrace.js (port of the above), map.js (map engine),
+                        overlays.js (cones, routes, drawings, heatmap), viewer.js, zip.js
+tests/                  Python + Node tests with full Python↔JS parity; make_fixtures.py builds the test photos,
+                        bundles/ holds .geotrace files written by the browser and by Python
 ```
 
 ```

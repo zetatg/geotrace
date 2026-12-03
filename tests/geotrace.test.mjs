@@ -47,3 +47,32 @@ test("garbage never throws", () => {
   for (const b of [new Uint8Array(0), new Uint8Array([0xff, 0xd8, 0xff]), new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0, 20, 69, 120, 105, 102, 0, 0, 77, 77]),
     new TextEncoder().encode("....ftypheic and nothing else")]) assert.doesNotThrow(() => G.read(b));
 });
+
+test("projects: hand-placed photos, your pins and measurements match Python", () => {
+  const P = PAR.project_v2;
+  assert.deepEqual(G.normalizeProject({ categories: [], assign: {}, extra: 1 }), PAR.normalized);
+  assert.deepEqual(G.applyProject(photos, P), PAR.applied);
+  const built = G.buildPlaces(photos, P);
+  assert.deepEqual(built, PAR.built);
+  assert.deepEqual(G.toGeojson(built, P), PAR.geojson_v2);
+  assert.equal(G.toKml(built, P), PAR.kml_v2);
+  for (const m of PAR.measures) {
+    assert.ok(Math.abs(G.pathLength(m.pts) - m.length) < 1e-6 && Math.abs(G.polygonArea(m.pts) - m.area) < 1e-3, JSON.stringify(m.pts));
+    assert.equal(G.fmtDistance(G.pathLength(m.pts)), m.fl);
+    assert.equal(G.fmtArea(G.polygonArea(m.pts)), m.fa);
+  }
+});
+
+test(".geotrace files: the JS writer round-trips and reads Python's DEFLATE zips", async () => {
+  const { writeZip, readZip, crc32 } = await import("../docs/zip.js");
+  assert.equal(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
+  const files = [{ name: "project.json", data: new TextEncoder().encode('{"a":"ü"}') }, { name: "photos/Фото 1.jpg", data: new Uint8Array([1, 2, 3]) }];
+  const back = await readZip(new Uint8Array(await writeZip(files).arrayBuffer()));
+  assert.deepEqual(back.map((f) => [f.name, [...f.data]]), files.map((f) => [f.name, [...f.data]]));
+  const py = await readZip(new Uint8Array(readFileSync(new URL("./bundles/python-deflate.geotrace", import.meta.url))));
+  const pj = JSON.parse(new TextDecoder().decode(py.find((f) => f.name === "project.json").data));
+  assert.equal(pj.pins[0].name, "Астана");
+  const cafe = py.find((f) => f.name === "photos/cafe.jpg").data;
+  assert.deepEqual(cafe, new Uint8Array(readFileSync(new URL("cafe.jpg", FX))));
+  await assert.rejects(readZip(new Uint8Array([1, 2, 3])));
+});

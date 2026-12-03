@@ -89,7 +89,7 @@ def to_geojson(places, project=None):
     for pl in places:
         c = _cat(project, pl["id"])
         feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [pl["lon"], pl["lat"]]},
-                      "properties": {"id": pl["id"], "category": c["name"] if c else None,
+                      "properties": {"id": pl["id"], "name": pl.get("name") or None, "category": c["name"] if c else None,
                                      "marker-color": c["color"] if c else "#8a8a94",
                                      "note": ((project or {}).get("notes") or {}).get(pl["id"], ""),
                                      "photos": pl["photos"], "count": len(pl["photos"]),
@@ -118,12 +118,12 @@ def to_kml(places, project=None, title="geotrace"):
         out.append(f"<Folder><name>{escape(c['name'] if c else 'Uncategorised')}</name>")
         for pl in pls:
             note = (project.get("notes") or {}).get(pl["id"], "")
-            desc = f"{len(pl['photos'])} photo(s): {', '.join(pl['photos'])}"
+            desc = f"{len(pl['photos'])} photo(s): {', '.join(pl['photos'])}" if pl["photos"] else "Pin you placed"
             if pl["first"]:
                 desc += f"\nFrom {pl['first']} to {pl['last']}"
             if note:
                 desc += f"\nNote: {note}"
-            out.append(f"<Placemark><name>{escape(c['name'] if c else pl['id'])}</name>"
+            out.append(f"<Placemark><name>{escape(pl.get('name') or (c['name'] if c else pl['id']))}</name>"
                        f"<description>{escape(desc)}</description>"
                        f"<styleUrl>#{'c-' + escape(c['id']) if c else 'none'}</styleUrl>"
                        f"<Point><coordinates>{pl['lon']},{pl['lat']},0</coordinates></Point></Placemark>")

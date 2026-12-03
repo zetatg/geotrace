@@ -4,80 +4,177 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>geotrace: see where your photos say they were taken</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <header>
-      <h1>geotrace</h1>
-      <p class="lead">Drop in photos to see where they say they were taken, and what else they give away. Photos never leave your device.</p>
+    <header class="brand">
+      <img src="logo.svg" alt="" width="34" height="34">
+      <div><h1>geotrace</h1><p>photo location investigator</p></div>
     </header>
 
-    <label class="drop" id="drop">
-      <input type="file" id="files" multiple accept="image/*,.heic,.heif,.dng,.tif,.tiff">
-      <b>Drop photos here</b><span>or click to choose · JPEG, HEIC, PNG, WebP, TIFF</span>
-    </label>
-    <div class="row-btns">
-      <label class="btn">Add a folder<input type="file" id="folder" webkitdirectory multiple hidden></label>
-      <button class="btn" id="demo">Load demo photos</button>
-      <button class="btn ghost" id="clear" hidden>Clear photos</button>
-    </div>
+    <nav class="tabs" role="tablist">
+      <button class="on" data-tab="photos" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Photos</button>
+      <button data-tab="places" role="tab"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Places</button>
+      <button data-tab="tools" role="tab"><svg viewBox="0 0 24 24"><path d="M4 20L20 4M7 17l-2-2M10 14l-1.5-1.5M13 11l-2-2M16 8l-1.5-1.5"/></svg>Tools</button>
+      <button data-tab="project" role="tab"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Project</button>
+    </nav>
 
-    <section id="report" hidden>
-      <h2>What these photos reveal</h2>
-      <div id="leaks"></div>
-      <p class="muted small" id="devices"></p>
-    </section>
-
-    <section>
-      <div class="sec-head"><h2>Categories</h2><span class="muted small" id="brush-hint"></span></div>
-      <div id="cats"></div>
-      <form id="newcat" class="newcat">
-        <input id="catname" placeholder="New category, e.g. Home" maxlength="40" autocomplete="off">
-        <input id="catcolor" type="color" value="#f5c518" title="Colour">
-        <button class="btn" type="submit">Add</button>
-      </form>
-      <div class="swatches" id="swatches"></div>
-    </section>
-
-    <section id="placesec" hidden>
-      <div class="sec-head"><h2>Places</h2>
-        <label class="small muted"><input type="checkbox" id="only-uncat"> only uncategorised</label></div>
-      <div class="dates">
-        <label>From <input type="date" id="from"></label><label>To <input type="date" id="to"></label>
+    <!-- PHOTOS -->
+    <section class="panel" data-panel="photos">
+      <div class="stats">
+        <div><b id="st-photos">0</b><span>photos</span></div>
+        <div><b id="st-located">0</b><span>with GPS</span></div>
+        <div><b id="st-places">0</b><span>places</span></div>
+        <div><b id="st-devices">0</b><span>devices</span></div>
       </div>
-      <div id="places"></div>
+      <label class="drop" id="drop">
+        <input type="file" id="files" multiple accept="image/*,.heic,.heif,.dng,.tif,.tiff,.geotrace">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <b>Drop photos or a .geotrace project</b><span>JPEG · HEIC · PNG · WebP · TIFF, never uploaded</span>
+      </label>
+      <div class="btnrow">
+        <label class="btn">Add folder<input type="file" id="folder" webkitdirectory multiple hidden></label>
+        <button class="btn" id="demo">Demo photos</button>
+        <button class="btn quiet" id="clear" hidden>Clear</button>
+      </div>
+
+      <div class="card" id="report" hidden>
+        <h3>What these photos reveal</h3>
+        <div id="leaks"></div>
+        <p class="hint" id="devices"></p>
+      </div>
+
+      <div class="card" id="nogps-card" hidden>
+        <h3>No location <span class="count" id="nogps-n"></span></h3>
+        <p class="hint">Know where one was taken? Press <b>Place</b> and click the spot on the map.</p>
+        <div id="nogps"></div>
+      </div>
+
+      <div class="card" id="gallery-card" hidden>
+        <h3>All photos</h3>
+        <div class="gallery" id="gallery"></div>
+      </div>
     </section>
 
-    <section>
-      <h2>Save &amp; export</h2>
-      <div class="row-btns">
-        <button class="btn" data-export="kml" title="Import into Google My Maps or open in Google Earth">KML (Google)</button>
-        <button class="btn" data-export="geojson">GeoJSON</button>
-        <button class="btn" data-export="csv">CSV</button>
+    <!-- PLACES -->
+    <section class="panel" data-panel="places" hidden>
+      <div class="card">
+        <div class="cardhead"><h3>Categories</h3><span class="hint" id="brush-hint"></span></div>
+        <div id="cats"></div>
+        <form id="newcat" class="newcat">
+          <input id="catname" placeholder="New category, e.g. Home" maxlength="40" autocomplete="off">
+          <input id="catcolor" type="color" value="#f5c518" title="Colour">
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <div class="swatches" id="swatches"></div>
       </div>
-      <div class="row-btns">
-        <button class="btn" data-export="project">Save project</button>
-        <label class="btn">Open project<input type="file" id="openproj" accept=".json,application/json" hidden></label>
+      <div class="card">
+        <div class="cardhead"><h3>Places <span class="count" id="places-n"></span></h3>
+          <label class="hint chk"><input type="checkbox" id="only-uncat"> uncategorised</label></div>
+        <input id="pfilter" class="field" placeholder="Filter by name, note or category" autocomplete="off">
+        <div class="dates">
+          <label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label>
+          <button class="btn quiet" id="clear-dates" title="Clear dates">✕</button>
+        </div>
+        <div id="places"></div>
       </div>
-      <p class="muted small">Categories, colours and notes are kept in this browser. "Save project" makes a file you can reopen anywhere, or pass to the <code>geotrace</code> CLI.</p>
     </section>
 
-    <footer class="muted small">
-      Strip location before sharing with <a href="https://zetatg.github.io/scrub/">scrub</a> ·
-      <a href="https://zetatg.github.io/footprint/">footprint</a> ·
-      <a href="https://github.com/zetatg/geotrace">Source</a>
-    </footer>
+    <!-- TOOLS -->
+    <section class="panel" data-panel="tools" hidden>
+      <div class="card">
+        <h3>Map overlays</h3>
+        <label class="switch"><input type="checkbox" id="ov-cones" checked><span></span>Camera direction cones</label>
+        <label class="switch"><input type="checkbox" id="ov-route"><span></span>Route between photos (time order)</label>
+        <label class="switch"><input type="checkbox" id="ov-heat"><span></span>Heatmap</label>
+        <label class="switch"><input type="checkbox" id="ov-draw" checked><span></span>Your drawings</label>
+      </div>
+      <div class="card">
+        <h3>Draw &amp; measure</h3>
+        <div class="toolgrid" id="toolgrid">
+          <button data-tool="pin"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z"/><path d="M12 7v5M9.5 9.5h5"/></svg>Pin</button>
+          <button data-tool="measure"><svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Measure</button>
+          <button data-tool="line"><svg viewBox="0 0 24 24"><path d="M4 18l6-8 4 5 6-9"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/></svg>Line</button>
+          <button data-tool="circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12h8"/></svg>Circle</button>
+          <button data-tool="area"><svg viewBox="0 0 24 24"><path d="M5 7l8-3 6 7-4 9-10-3z"/></svg>Area</button>
+        </div>
+        <p class="hint" id="tool-help">Pick a tool, then click on the map.</p>
+        <div class="btnrow" id="tool-actions" hidden>
+          <button class="btn primary" id="tool-finish">Finish</button>
+          <button class="btn quiet" id="tool-undo">Undo point</button>
+          <button class="btn quiet" id="tool-cancel">Cancel</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Drawings <span class="count" id="draw-n"></span></h3>
+        <div id="drawings"></div>
+      </div>
+    </section>
+
+    <!-- PROJECT -->
+    <section class="panel" data-panel="project" hidden>
+      <div class="card">
+        <h3>Save</h3>
+        <p class="hint">A <b>.geotrace</b> file holds everything: photos, pins, categories, notes and drawings. Open it again here (or drop it in) to continue.</p>
+        <div class="btnrow">
+          <button class="btn primary" id="save-full">Save project with photos</button>
+          <button class="btn" id="save-light" title="Categories, pins, notes and drawings only">Without photos</button>
+        </div>
+        <div class="btnrow"><label class="btn">Open project…<input type="file" id="openproj" accept=".geotrace,.json,.zip" hidden></label></div>
+        <p class="hint" id="proj-info"></p>
+      </div>
+      <div class="card">
+        <h3>Export map</h3>
+        <div class="btnrow">
+          <button class="btn" data-export="kml" title="Import into Google My Maps or open in Google Earth">KML for Google</button>
+          <button class="btn" data-export="geojson">GeoJSON</button>
+          <button class="btn" data-export="csv">CSV</button>
+        </div>
+        <p class="hint">KML opens in Google Earth or imports into <a href="https://www.google.com/mymaps" target="_blank" rel="noopener">Google My Maps</a>; each category becomes a coloured folder.</p>
+      </div>
+      <div class="card">
+        <h3>Privacy</h3>
+        <p class="hint">Without a saved project, only your categories, pins, notes and drawings are remembered in this browser. Photos are kept only in the project files you save.</p>
+        <button class="btn danger" id="forget">Forget everything on this device</button>
+      </div>
+      <p class="hint foot">Strip locations before sharing with <a href="https://zetatg.github.io/scrub/">scrub</a> · <a href="https://github.com/zetatg/geotrace">source</a></p>
+    </section>
   </aside>
 
   <main class="mapwrap">
     <div id="map"></div>
-    <div class="layers" id="layers"></div>
-    <div class="empty" id="empty">No photos yet. Drop some in, or load the demo set.</div>
+    <form class="search map-ui" id="search">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input id="q" placeholder="Search a place or paste coordinates" autocomplete="off" spellcheck="false">
+      <div class="results" id="results" hidden></div>
+    </form>
+    <div class="layers map-ui" id="layers"></div>
+    <div class="toolbanner map-ui" id="toolbanner" hidden></div>
+    <div class="empty" id="empty">Drop photos anywhere, or open <b>Demo photos</b>.</div>
+    <div class="timeline map-ui" id="timeline" hidden>
+      <button id="play" class="playbtn" title="Play through photos in time order" aria-label="Play">
+        <svg viewBox="0 0 24 24" id="play-ico"><path d="M8 5v14l11-7z"/></svg></button>
+      <div class="tl-main">
+        <div class="tl-bars" id="tl-bars"></div>
+        <input type="range" id="tl-pos" min="0" max="0" value="0" aria-label="Timeline position">
+      </div>
+      <div class="tl-label" id="tl-label"></div>
+    </div>
     <div class="popup" id="popup" hidden></div>
   </main>
 </div>
+
+<div class="viewer" id="viewer" hidden>
+  <button class="v-close" id="v-close" aria-label="Close">✕</button>
+  <button class="v-nav v-prev" id="v-prev" aria-label="Previous">‹</button>
+  <figure class="v-fig"><img id="v-img" alt=""><div class="v-noimg" id="v-noimg" hidden></div></figure>
+  <aside class="v-meta"><h3 id="v-title"></h3><dl id="v-dl"></dl><div class="btnrow" id="v-actions"></div></aside>
+  <button class="v-nav v-next" id="v-next" aria-label="Next">›</button>
+</div>
+<div class="toast" id="toast" hidden></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -27,13 +27,15 @@ export function unproject(x, y, z) {
 export class SlippyMap {
   constructor(el, { layer = "dark", center = [43.238, 76.889], zoom = 4, minZoom = 2 } = {}) {
     this.el = el; this.center = center; this.zoom = zoom; this.minZoom = minZoom;
-    this.tiles = new Map(); this.markers = new Set(); this.listeners = [];
+    this.tiles = new Map(); this.markers = new Set(); this.listeners = []; this.clickers = []; this.dblZoom = true;
     el.classList.add("smap");
-    el.innerHTML = '<div class="smap-tiles"></div><div class="smap-markers"></div>' +
+    el.innerHTML = '<div class="smap-tiles"></div><canvas class="smap-heat"></canvas><svg class="smap-svg"></svg><div class="smap-markers"></div>' +
       '<div class="smap-zoom"><button data-z="1" aria-label="Zoom in">+</button><button data-z="-1" aria-label="Zoom out">−</button></div>' +
       '<div class="smap-attr"></div>';
     this.tilePane = el.querySelector(".smap-tiles");
     this.markerPane = el.querySelector(".smap-markers");
+    this.svg = el.querySelector(".smap-svg");
+    this.heat = el.querySelector(".smap-heat");
     this.attr = el.querySelector(".smap-attr");
     el.querySelector(".smap-zoom").addEventListener("click", (e) => {
       const z = e.target.dataset.z; if (z) this.setZoom(this.zoom + +z);
@@ -43,7 +45,9 @@ export class SlippyMap {
     new ResizeObserver(() => this.render()).observe(el);
   }
 
-  on(fn) { this.listeners.push(fn); }
+  on(fn) { this.listeners.push(fn); }            // after every redraw (pan/zoom/resize)
+  onClick(fn) { this.clickers.push(fn); }        // (lat, lon, event) for a click that wasn't a drag
+  metersPerPixel(lat) { return (156543.03392 * Math.cos((clampLat(lat) * Math.PI) / 180)) / 2 ** this.zoom; }
   get maxZoom() { return LAYERS[this.layer].max; }
 
   setLayer(id) {
@@ -147,8 +151,10 @@ export class SlippyMap {
   _bind() {
     const el = this.el, pts = new Map();
     let last = null, pinch = null;
+    let downAt = null;
     el.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".smap-marker, .smap-zoom, .smap-attr, .popup")) return;
+      if (e.target.closest(".smap-marker, .smap-zoom, .smap-attr, .popup, .map-ui")) return;
+      downAt = [e.clientX, e.clientY];
       el.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       last = [e.clientX, e.clientY];
@@ -172,12 +178,18 @@ export class SlippyMap {
       this.center[1] = ((this.center[1] + 540) % 360) - 180;
       this.render();
     });
-    const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) el.classList.remove("dragging"); last = pts.size ? [...pts.values()][0] : null; };
+    const up = (e) => {
+      if (downAt && pts.size === 1 && e.type === "pointerup" && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) {
+        const r = el.getBoundingClientRect(), [lat, lon] = this.fromContainer(e.clientX - r.left, e.clientY - r.top);
+        for (const fn of this.clickers) fn(lat, lon, e);
+      }
+      downAt = null;
+      pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) el.classList.remove("dragging"); last = pts.size ? [...pts.values()][0] : null; };
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     let wheelLock = 0;
     el.addEventListener("wheel", (e) => {
-      if (e.target.closest(".popup")) return;
+      if (e.target.closest(".popup, .map-ui")) return;
       e.preventDefault();
       const now = performance.now();
       if (now - wheelLock < 180) return;
@@ -186,7 +198,7 @@ export class SlippyMap {
       this.setZoom(this.zoom + (e.deltaY < 0 ? 1 : -1), [e.clientX - r.left, e.clientY - r.top]);
     }, { passive: false });
     el.addEventListener("dblclick", (e) => {
-      if (e.target.closest(".smap-marker, .popup, .smap-zoom")) return;
+      if (!this.dblZoom || e.target.closest(".smap-marker, .popup, .smap-zoom, .map-ui")) return;
       const r = el.getBoundingClientRect();
       this.setZoom(this.zoom + 1, [e.clientX - r.left, e.clientY - r.top]);
     });
