@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>geotrace: see where your photos say they were taken</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <header>
+      <h1>geotrace</h1>
+      <p class="lead">Drop in photos to see where they say they were taken, and what else they give away. Photos never leave your device.</p>
+    </header>
+
+    <label class="drop" id="drop">
+      <input type="file" id="files" multiple accept="image/*,.heic,.heif,.dng,.tif,.tiff">
+      <b>Drop photos here</b><span>or click to choose · JPEG, HEIC, PNG, WebP, TIFF</span>
+    </label>
+    <div class="row-btns">
+      <label class="btn">Add a folder<input type="file" id="folder" webkitdirectory multiple hidden></label>
+      <button class="btn" id="demo">Load demo photos</button>
+      <button class="btn ghost" id="clear" hidden>Clear photos</button>
+    </div>
+
+    <section id="report" hidden>
+      <h2>What these photos reveal</h2>
+      <div id="leaks"></div>
+      <p class="muted small" id="devices"></p>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>Categories</h2><span class="muted small" id="brush-hint"></span></div>
+      <div id="cats"></div>
+      <form id="newcat" class="newcat">
+        <input id="catname" placeholder="New category, e.g. Home" maxlength="40" autocomplete="off">
+        <input id="catcolor" type="color" value="#f5c518" title="Colour">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <div class="swatches" id="swatches"></div>
+    </section>
+
+    <section id="placesec" hidden>
+      <div class="sec-head"><h2>Places</h2>
+        <label class="small muted"><input type="checkbox" id="only-uncat"> only uncategorised</label></div>
+      <div class="dates">
+        <label>From <input type="date" id="from"></label><label>To <input type="date" id="to"></label>
+      </div>
+      <div id="places"></div>
+    </section>
+
+    <section>
+      <h2>Save &amp; export</h2>
+      <div class="row-btns">
+        <button class="btn" data-export="kml" title="Import into Google My Maps or open in Google Earth">KML (Google)</button>
+        <button class="btn" data-export="geojson">GeoJSON</button>
+        <button class="btn" data-export="csv">CSV</button>
+      </div>
+      <div class="row-btns">
+        <button class="btn" data-export="project">Save project</button>
+        <label class="btn">Open project<input type="file" id="openproj" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="muted small">Categories, colours and notes are kept in this browser. "Save project" makes a file you can reopen anywhere, or pass to the <code>geotrace</code> CLI.</p>
+    </section>
+
+    <footer class="muted small">
+      Strip location before sharing with <a href="https://zetatg.github.io/scrub/">scrub</a> ·
+      <a href="https://zetatg.github.io/footprint/">footprint</a> ·
+      <a href="https://github.com/zetatg/geotrace">Source</a>
+    </footer>
+  </aside>
+
+  <main class="mapwrap">
+    <div id="map"></div>
+    <div class="layers" id="layers"></div>
+    <div class="empty" id="empty">No photos yet. Drop some in, or load the demo set.</div>
+    <div class="popup" id="popup" hidden></div>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
