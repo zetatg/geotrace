@@ -2,8 +2,10 @@
 // double-click zoom, HTML markers, and fit-to-bounds.
 
 export const LAYERS = {
-  dark: { name: "Dark", url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", sub: "abcd", max: 19,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>' },
+  // Keyless: OpenStreetMap tiles darkened in the browser. (CARTO's dark tiles now need an API key.)
+  dark: { name: "Dark", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", sub: "", max: 19,
+    filter: "invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.5)",
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
   streets: { name: "Streets", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", sub: "", max: 19,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
   satellite: { name: "Satellite", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", sub: "", max: 19,
@@ -47,6 +49,7 @@ export class SlippyMap {
   setLayer(id) {
     this.layer = id;
     this.attr.innerHTML = LAYERS[id].attribution;
+    this.tilePane.style.filter = LAYERS[id].filter || "";
     for (const img of this.tiles.values()) img.remove();
     this.tiles.clear();
     this.render();

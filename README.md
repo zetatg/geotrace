@@ -16,6 +16,10 @@ would, and shows the result on a map.
 
 ## The web page
 
+Open it from GitHub Pages or a local server (`python -m http.server` inside `docs/`).
+Double-clicking `index.html` won't work: browsers block the modules, and OpenStreetMap
+refuses tile requests that don't come from a website.
+
 - **Drop photos or a whole folder:** JPEG, HEIC (iPhone), PNG, WebP and TIFF/DNG. Photos
   taken within 75 m of each other become one pin.
 - **What these photos reveal:** how many files carry GPS, time, device, camera direction,
@@ -27,7 +31,7 @@ would, and shows the result on a map.
 - **Pin popups:** photos, dates, devices, altitude, direction, a note field, and
   **Google Maps** / **Street View** links (Street View opens facing the camera's direction).
 - **Filter** by date range or show only uncategorised places.
-- **Map layers:** dark, streets (OpenStreetMap) and satellite (Esri).
+- **Map layers:** dark and streets (OpenStreetMap) and satellite (Esri). None needs an API key.
 - **Export:** KML (import into [Google My Maps](https://www.google.com/mymaps) or open in
   Google Earth; your categories become coloured folders), GeoJSON and CSV.
 - **Projects:** categories, colours and notes are kept in your browser. *Save project* writes
@@ -99,4 +103,4 @@ track other people.
 
 ## License
 
-MIT. Map data © OpenStreetMap contributors, © CARTO, imagery © Esri.
+MIT. Map data © OpenStreetMap contributors, imagery © Esri.
