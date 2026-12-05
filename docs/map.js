@@ -4,10 +4,10 @@
 export const LAYERS = {
   // All keyless. OpenStreetMap tiles are turned black & white in the browser.
   dark: { name: "Dark", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", sub: "", max: 19,
-    filter: "grayscale(1) invert(1) brightness(0.82) contrast(1.15)",
+    filter: "grayscale(1) invert(1) contrast(0.82) brightness(1.1)",
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
   light: { name: "Light", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", sub: "", max: 19,
-    filter: "grayscale(1) brightness(1.04) contrast(0.92)",
+    filter: "grayscale(1) brightness(0.94) contrast(0.9)",
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
   satellite: { name: "Satellite", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", sub: "", max: 19,
     attribution: "Tiles © Esri — Esri, Maxar, Earthstar Geographics, and the GIS User Community" },

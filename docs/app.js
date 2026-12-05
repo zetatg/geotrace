@@ -13,8 +13,7 @@ const STORE = "geotrace-project-v2", OLD_STORE = "geotrace-project-v1";
 const PALETTE = ["#f2555a", "#f5a524", "#f5c518", "#3ecf8e", "#2dd4bf", "#5ab4f2", "#7c7cf8", "#c084fc", "#f472b6", "#e5e5ea"];
 const VIEWABLE = new Set(["JPEG", "PNG", "WebP", "AVIF"]);
 const MIME = { JPEG: "image/jpeg", PNG: "image/png", WebP: "image/webp", AVIF: "image/avif", HEIC: "image/heic", TIFF: "image/tiff" };
-const DEMO = ["park-evening-1.jpg", "park-evening-2.jpg", "park-weekend.heic", "campus-1.jpg", "campus-2.jpg", "campus-3.webp",
-  "cafe.jpg", "kok-tobe.png", "astana-baiterek.jpg", "astana-khan-shatyr.jpg", "turkistan.tif", "screenshot-no-gps.jpg", "clean.jpg"];
+
 const TOOL_HELP = {
   pin: "Click the map to drop a pin.",
   measure: "Click points to measure. Finish, Enter or double-click ends it.",
@@ -779,8 +778,15 @@ for (const t of [drop, document.querySelector(".mapwrap")]) {
   t.addEventListener("dragleave", () => drop.classList.remove("over"));
   t.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); });
 }
+// Demo photos are whatever docs/demo/manifest.json lists (a JSON array of file names).
 $("demo").addEventListener("click", async () => {
-  const files = await Promise.all(DEMO.map(async (n) => new File([await fetch("demo/" + n).then((r) => r.blob())], n)));
+  let names = [];
+  try { names = await fetch("demo/manifest.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])); } catch { /* none */ }
+  if (!Array.isArray(names) || !names.length) return toast("No demo photos yet. Add some to docs/demo/ and list them in manifest.json.", 4200);
+  const files = (await Promise.all(names.map(async (n) => {
+    try { const r = await fetch("demo/" + encodeURIComponent(n)); return r.ok ? new File([await r.blob()], n) : null; } catch { return null; }
+  }))).filter(Boolean);
+  if (!files.length) return toast("Couldn't load the demo photos listed in manifest.json.", 4200);
   addFiles(files);
 });
 $("clear").addEventListener("click", () => { clearPhotos(); closePopup(); refresh(); });
@@ -842,7 +848,7 @@ function applyTheme(t) {
   try { localStorage.setItem("geotrace-theme", t); } catch { /* fine */ }
   $("theme-ico").innerHTML = t === "dark" ? SUN : MOON;
   $("theme").title = t === "dark" ? "Switch to light" : "Switch to dark";
-  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#000000" : "#ffffff";
+  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#17171b" : "#f3f3f0";
   if (map.layer !== "satellite") setLayer(t);
   renderMarkers(); renderInsights();
 }

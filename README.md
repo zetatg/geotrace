@@ -82,6 +82,11 @@ refuses tile requests that don't come from a website.
 - **On phones**, the map fills the screen and the panel is a bottom sheet you drag up or
   tap. Pin details open as a card above it.
 
+**Demo photos:** the *Demo photos* button loads whatever is listed in
+`docs/demo/manifest.json`, a JSON array of file names in `docs/demo/`, for example
+`["paris-1.jpg", "paris-2.heic"]`. The list is empty for now. Only add photos you're
+allowed to publish, and never your own personal ones.
+
 **What's stored where:** photos stay in memory and in the .geotrace files you save.
 Categories, pins, notes and drawings (no photos) are also remembered in this browser.
 Nothing is ever uploaded. The only network calls are map tiles and place search.
