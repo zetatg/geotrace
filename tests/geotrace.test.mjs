@@ -76,3 +76,30 @@ test(".geotrace files: the JS writer round-trips and reads Python's DEFLATE zips
   assert.deepEqual(cafe, new Uint8Array(readFileSync(new URL("cafe.jpg", FX))));
   await assert.rejects(readZip(new Uint8Array([1, 2, 3])));
 });
+
+test("clustering merges nearby pins and is stable", () => {
+  const items = [{ id: "a", x: 0, y: 0, weight: 1 }, { id: "b", x: 30, y: 0, weight: 5 }, { id: "c", x: 200, y: 0, weight: 2 }, { id: "d", x: 60, y: 0, weight: 1 }];
+  const cl = G.cluster(items, 46);
+  assert.deepEqual(cl.map((c) => c.ids), [["b", "a", "d"], ["c"]]);
+  assert.equal(cl[0].weight, 7);
+  assert.deepEqual(G.cluster(items, 10).length, 4);
+  assert.deepEqual(G.cluster([...items].reverse(), 46).map((c) => c.ids), cl.map((c) => c.ids));
+});
+
+test("insights: time span, months, hours, weekdays, devices, categories, distance", () => {
+  const P = { categories: [{ id: "h", name: "Home", color: "#ff0000" }], assign: { "43.2380,76.9455": "h" } };
+  const pls = G.buildPlaces(photos.filter((p) => p.format), P);
+  const s = G.insights(G.applyProject(photos.filter((p) => p.format), P), pls, P);
+  assert.equal(s.photos, 13); assert.equal(s.located, 11);
+  assert.equal(s.first, "2026:03:14 21:42:05"); assert.equal(s.last, "2026:06:20 08:15:00");
+  assert.equal(s.days, 99);
+  assert.deepEqual(s.months.map((m) => [m.key, m.n]), [["2026-03", 6], ["2026-04", 2], ["2026-05", 2], ["2026-06", 2]]);
+  assert.equal(s.hours.reduce((a, b) => a + b), 12); assert.equal(s.hours[21], 1);
+  assert.equal(s.weekdays[5], 5); // 03-14, 03-21, 05-02 (x2) and 06-20 are Saturdays
+  assert.deepEqual(s.devices[0], { name: "Apple iPhone 15 Pro", n: 8 });
+  assert.deepEqual(s.categories.map((c) => [c.name, c.places, c.photos]), [["Home", 1, 3], ["Uncategorised", 6, 8]]);
+  assert.ok(s.distance > 1_800_000 && s.distance < 2_000_000 && s.longestHop > 900_000, String(s.distance));
+  assert.deepEqual(s.topPlace, { id: "43.2380,76.9455", photos: 3 });
+  const empty = G.insights([], [], {});
+  assert.equal(empty.days, 0); assert.deepEqual(empty.months, []);
+});

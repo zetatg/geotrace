@@ -368,5 +368,64 @@ export function polygonArea(pts) {
   }
   return Math.abs((t * EARTH_R * EARTH_R) / 2);
 }
-export const fmtDistance = (m) => (m < 1000 ? `${m.toFixed(0)} m` : `${(m / 1000).toFixed(2)} km`);
+export const fmtDistance = (m) => (m < 1000 ? `${m.toFixed(0)} m` : m < 100000 ? `${(m / 1000).toFixed(2)} km` : `${(m / 1000).toFixed(0)} km`);
 export const fmtArea = (m2) => (m2 < 1e5 ? `${m2.toFixed(0)} m²` : `${(m2 / 1e6).toFixed(2)} km²`);
+
+// --- clustering (screen space) and insights ------------------------------------------------
+
+// items: [{id, x, y, weight}] in pixels. Greedy and stable: heaviest first, each item joins
+// the first cluster whose seed is within radiusPx. -> [{ids, x, y, weight}]
+export function cluster(items, radiusPx = 46) {
+  const order = [...items].sort((a, b) => b.weight - a.weight || cmp(a.id, b.id));
+  const out = [];
+  for (const it of order) {
+    const c = out.find((k) => Math.hypot(k.x - it.x, k.y - it.y) <= radiusPx);
+    if (c) { c.ids.push(it.id); c.weight += it.weight; }
+    else out.push({ ids: [it.id], x: it.x, y: it.y, weight: it.weight });
+  }
+  return out;
+}
+
+const ymd = (t) => [+t.slice(0, 4), +t.slice(5, 7), +t.slice(8, 10)];
+// photos: already passed through applyProject. -> numbers for the Stats tab
+export function insights(photos, places, project) {
+  const dated = photos.filter((p) => p.taken && /^\d{4}:\d\d:\d\d \d\d/.test(p.taken)).sort((a, b) => cmp(a.taken, b.taken));
+  const out = { photos: photos.length, located: photos.filter((p) => p.lat != null).length, places: places.length,
+    first: dated.length ? dated[0].taken : null, last: dated.length ? dated[dated.length - 1].taken : null,
+    days: 0, months: [], hours: Array(24).fill(0), weekdays: Array(7).fill(0), devices: [], categories: [],
+    distance: 0, longestHop: 0, topPlace: null };
+  if (dated.length) {
+    const [y1, m1, d1] = ymd(dated[0].taken), [y2, m2, d2] = ymd(dated[dated.length - 1].taken);
+    out.days = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 864e5) + 1;
+    const counts = new Map();
+    for (const p of dated) {
+      const [y, m, d] = ymd(p.taken), key = `${y}-${String(m).padStart(2, "0")}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+      out.hours[+p.taken.slice(11, 13) % 24]++;
+      out.weekdays[(new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7]++;   // Monday first
+    }
+    for (let y = y1, m = m1; y < y2 || (y === y2 && m <= m2); m === 12 ? (y++, m = 1) : m++) {
+      const key = `${y}-${String(m).padStart(2, "0")}`;
+      out.months.push({ key, n: counts.get(key) || 0 });
+      if (out.months.length > 240) break;
+    }
+  }
+  const dev = new Map();
+  for (const p of photos) { const d = device(p); if (d) dev.set(d, (dev.get(d) || 0) + 1); }
+  out.devices = [...dev].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n || cmp(a.name, b.name));
+  const assign = (project || {}).assign || {};
+  for (const c of (project || {}).categories || []) {
+    const pls = places.filter((p) => assign[p.id] === c.id);
+    out.categories.push({ id: c.id, name: c.name, color: c.color, places: pls.length, photos: pls.reduce((a, p) => a + p.photos.length, 0) });
+  }
+  const unc = places.filter((p) => !((project || {}).categories || []).some((c) => c.id === assign[p.id]));
+  out.categories.push({ id: null, name: "Uncategorised", color: null, places: unc.length, photos: unc.reduce((a, p) => a + p.photos.length, 0) });
+  const route = dated.filter((p) => p.lat != null);
+  for (let i = 1; i < route.length; i++) {
+    const d = haversine(route[i - 1].lat, route[i - 1].lon, route[i].lat, route[i].lon);
+    out.distance += d; out.longestHop = Math.max(out.longestHop, d);
+  }
+  const top = places.filter((p) => p.photos.length).sort((a, b) => b.photos.length - a.photos.length)[0];
+  if (top) out.topPlace = { id: top.id, photos: top.photos.length };
+  return out;
+}

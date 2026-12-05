@@ -70,7 +70,9 @@ def polygon_area(pts):
 
 
 def fmt_distance(m):
-    return f"{m:.0f} m" if m < 1000 else f"{m / 1000:.2f} km"
+    if m < 1000:
+        return f"{m:.0f} m"
+    return f"{m / 1000:.2f} km" if m < 100000 else f"{m / 1000:.0f} km"
 
 
 def fmt_area(m2):

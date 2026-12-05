@@ -5,20 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>geotrace: see where your photos say they were taken</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#000000">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("geotrace-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
   <aside class="side">
+    <div class="handle" id="handle" aria-hidden="true"><span></span></div>
     <header class="brand">
-      <img src="logo.svg" alt="" width="34" height="34">
-      <div><h1>geotrace</h1><p>photo location investigator</p></div>
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="19" stroke-width="3.2"/><ellipse cx="27" cy="27" rx="8" ry="19" stroke-width="2.2"/><path d="M8.5 21h37M8.5 33h37M27 8v38" stroke-width="2.2"/><circle cx="40.5" cy="40.5" r="11" class="lens" stroke-width="3.4"/><circle cx="40.5" cy="40.5" r="3.6" class="dot"/><path d="M48.5 48.5l9 9" stroke-width="5"/></svg>
+      <div class="bt"><h1>geotrace</h1><p>photo location investigator</p></div>
+      <div class="hdr-actions">
+        <button class="iconbtn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="iconbtn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button class="iconbtn" id="theme" title="Light / dark" aria-label="Switch theme"><svg viewBox="0 0 24 24" id="theme-ico"></svg></button>
+      </div>
     </header>
 
-    <nav class="tabs" role="tablist">
+    <nav class="tabs" role="tablist" style="--n:5">
       <button class="on" data-tab="photos" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Photos</button>
       <button data-tab="places" role="tab"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Places</button>
       <button data-tab="tools" role="tab"><svg viewBox="0 0 24 24"><path d="M4 20L20 4M7 17l-2-2M10 14l-1.5-1.5M13 11l-2-2M16 8l-1.5-1.5"/></svg>Tools</button>
+      <button data-tab="stats" role="tab"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
       <button data-tab="project" role="tab"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Project</button>
     </nav>
 
@@ -114,6 +123,19 @@
       </div>
     </section>
 
+    <!-- STATS -->
+    <section class="panel" data-panel="stats" hidden>
+      <div id="stats-empty" class="card"><p class="hint" style="margin:0">Add photos with dates to see when and where they were taken.</p></div>
+      <div id="stats-body" hidden>
+        <div class="hero" id="hero"></div>
+        <div class="card chart" id="ch-month"><h3>Photos per month</h3><div class="plot"></div></div>
+        <div class="card chart" id="ch-hour"><h3>Time of day</h3><div class="plot"></div></div>
+        <div class="card chart" id="ch-week"><h3>Day of week</h3><div class="plot"></div></div>
+        <div class="card chart" id="ch-dev"><h3>Devices</h3><div class="plot"></div></div>
+        <div class="card chart" id="ch-cat"><h3>Places by category</h3><div class="plot"></div></div>
+      </div>
+    </section>
+
     <!-- PROJECT -->
     <section class="panel" data-panel="project" hidden>
       <div class="card">
@@ -146,15 +168,14 @@
 
   <main class="mapwrap">
     <div id="map"></div>
-    <form class="search map-ui" id="search">
+    <form class="search glass map-ui" id="search">
       <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
       <input id="q" placeholder="Search a place or paste coordinates" autocomplete="off" spellcheck="false">
-      <div class="results" id="results" hidden></div>
+      <div class="results glass" id="results" hidden></div>
     </form>
-    <div class="layers map-ui" id="layers"></div>
+    <div class="layers glass map-ui" id="layers"></div>
     <div class="toolbanner map-ui" id="toolbanner" hidden></div>
-    <div class="empty" id="empty">Drop photos anywhere, or open <b>Demo photos</b>.</div>
-    <div class="timeline map-ui" id="timeline" hidden>
+    <div class="timeline glass map-ui" id="timeline" hidden>
       <button id="play" class="playbtn" title="Play through photos in time order" aria-label="Play">
         <svg viewBox="0 0 24 24" id="play-ico"><path d="M8 5v14l11-7z"/></svg></button>
       <div class="tl-main">
@@ -175,6 +196,7 @@
   <button class="v-nav v-next" id="v-next" aria-label="Next">›</button>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="tip" id="tip" hidden></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

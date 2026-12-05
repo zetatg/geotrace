@@ -2,11 +2,12 @@
 // double-click zoom, HTML markers, and fit-to-bounds.
 
 export const LAYERS = {
-  // Keyless: OpenStreetMap tiles darkened in the browser. (CARTO's dark tiles now need an API key.)
+  // All keyless. OpenStreetMap tiles are turned black & white in the browser.
   dark: { name: "Dark", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", sub: "", max: 19,
-    filter: "invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.5)",
+    filter: "grayscale(1) invert(1) brightness(0.82) contrast(1.15)",
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
-  streets: { name: "Streets", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", sub: "", max: 19,
+  light: { name: "Light", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", sub: "", max: 19,
+    filter: "grayscale(1) brightness(1.04) contrast(0.92)",
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
   satellite: { name: "Satellite", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", sub: "", max: 19,
     attribution: "Tiles © Esri — Esri, Maxar, Earthstar Geographics, and the GIS User Community" },

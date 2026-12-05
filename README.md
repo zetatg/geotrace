@@ -37,6 +37,12 @@ refuses tile requests that don't come from a website.
 - Pin popups have a note field, **Google Maps** and **Street View** links (Street View
   opens facing the camera's direction), *Move* to correct a position, and *Reset to GPS*.
 
+**Stats tab**
+- Distance travelled between photo spots, the time span, your most-photographed place,
+  and the busiest hour.
+- Charts of photos per month, time of day and day of week, plus devices and places by
+  category. Hover a bar to see its value.
+
 **Tools tab**
 - **Overlays:**
   - camera-direction cones (which way each photo was facing)
@@ -62,7 +68,19 @@ refuses tile requests that don't come from a website.
   a pin there.
 - **Timeline:** shows photos per day (click a day to filter to it). Press ▶ to play through
   the photos in order, or use ← → on the keyboard.
-- **Map layers:** dark, streets and satellite. None needs an API key.
+- **Clusters:** nearby pins merge into one bubble when zoomed out. The ring shows their
+  categories in proportion; click it to zoom in, or to list places that sit on top of each
+  other.
+- **Map layers:** Dark and Light (black-and-white OpenStreetMap) and Satellite. None needs
+  an API key.
+
+**Everywhere**
+- **Light and dark themes**, both pure black and white. The sun/moon button switches
+  between them.
+- **Undo / redo** (Ctrl+Z / Ctrl+Shift+Z) covers marking, categories, notes, pins, moves
+  and drawings.
+- **On phones**, the map fills the screen and the panel is a bottom sheet you drag up or
+  tap. Pin details open as a card above it.
 
 **What's stored where:** photos stay in memory and in the .geotrace files you save.
 Categories, pins, notes and drawings (no photos) are also remembered in this browser.
@@ -121,8 +139,9 @@ geotrace/exif.py        EXIF reader (JPEG, HEIC/HEIF/AVIF, PNG, WebP, TIFF)
 geotrace/places.py      grouping into places, carry-over of categories, GeoJSON/KML/CSV, Google links
 geotrace/project.py     projects: your pins, hand-placed photos, drawings, measurements, .geotrace files
 geotrace/__main__.py    the CLI
-docs/                   the web page: app.js (UI), geotrace.js (port of the above), map.js (map engine),
-                        overlays.js (cones, routes, drawings, heatmap), viewer.js, zip.js
+docs/                   the web page: app.js (UI), geotrace.js (port of the above + clustering & insights),
+                        map.js (map engine), overlays.js (cones, routes, drawings, heatmap), charts.js (stats),
+                        viewer.js, zip.js
 tests/                  Python + Node tests with full Python↔JS parity; make_fixtures.py builds the test photos,
                         bundles/ holds .geotrace files written by the browser and by Python
 ```
