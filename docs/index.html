@@ -2,37 +2,49 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>geotrace: see where your photos say they were taken</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<meta name="theme-color" content="#17171b">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("geotrace-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<meta name="theme-color" content="#f3edf7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,add_photo_alternate,architecture,bar_chart,check,chevron_left,chevron_right,close,content_copy,dark_mode,delete,delete_forever,download,draw,file_open,fingerprint,flight,folder_open,home,inventory_2,light_mode,location_on,map,open_in_new,palette,pause,pentagon,photo_camera,photo_library,play_arrow,polyline,print,push_pin,radio_button_unchecked,redo,remove,restart_alt,save,schedule,search,shield,straighten,travel_explore,undo,visibility,visibility_off,warning,work&display=block">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <div class="handle" id="handle" aria-hidden="true"><span></span></div>
-    <header class="brand">
-      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="19" stroke-width="3.2"/><ellipse cx="27" cy="27" rx="8" ry="19" stroke-width="2.2"/><path d="M8.5 21h37M8.5 33h37M27 8v38" stroke-width="2.2"/><circle cx="40.5" cy="40.5" r="11" class="lens" stroke-width="3.4"/><circle cx="40.5" cy="40.5" r="3.6" class="dot"/><path d="M48.5 48.5l9 9" stroke-width="5"/></svg>
-      <div class="bt"><h1>geotrace</h1><p>photo location investigator</p></div>
-      <div class="hdr-actions">
-        <button class="iconbtn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-        <button class="iconbtn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-        <button class="iconbtn" id="theme" title="Light / dark" aria-label="Switch theme"><svg viewBox="0 0 24 24" id="theme-ico"></svg></button>
+    <nav class="rail">
+      <label class="fab" title="Add photos"><span class="ms">add_photo_alternate</span><input type="file" id="fab-files" multiple accept="image/*,.heic,.heif,.dng,.tif,.tiff,.geotrace" hidden></label>
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="photos" role="tab"><span class="ind"><span class="ms">photo_library</span></span>Photos</button>
+        <button data-tab="places" role="tab"><span class="ind"><span class="ms">location_on</span></span>Places</button>
+        <button data-tab="analyze" role="tab"><span class="ind"><span class="ms">travel_explore</span></span>Analyze</button>
+        <button data-tab="tools" role="tab"><span class="ind"><span class="ms">draw</span></span>Tools</button>
+        <button data-tab="stats" role="tab"><span class="ind"><span class="ms">bar_chart</span></span>Stats</button>
+        <button data-tab="project" role="tab"><span class="ind"><span class="ms">inventory_2</span></span>Project</button>
       </div>
-    </header>
-
-    <nav class="tabs" role="tablist" style="--n:5">
-      <button class="on" data-tab="photos" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Photos</button>
-      <button data-tab="places" role="tab"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Places</button>
-      <button data-tab="tools" role="tab"><svg viewBox="0 0 24 24"><path d="M4 20L20 4M7 17l-2-2M10 14l-1.5-1.5M13 11l-2-2M16 8l-1.5-1.5"/></svg>Tools</button>
-      <button data-tab="stats" role="tab"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
-      <button data-tab="project" role="tab"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Project</button>
     </nav>
+    <div class="drawer">
+      <div class="handle" id="handle" aria-hidden="true"><span></span></div>
+      <header class="brand">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" class="bg"/><g transform="translate(6 6) scale(.81)"><circle cx="27" cy="27" r="19" stroke-width="3.4"/><ellipse cx="27" cy="27" rx="8" ry="19" stroke-width="2.4"/><path d="M8.5 21h37M8.5 33h37M27 8v38" stroke-width="2.4"/><circle cx="40.5" cy="40.5" r="11" class="lens" stroke-width="3.6"/><circle cx="40.5" cy="40.5" r="3.8" class="dot"/><path d="M48.5 48.5l9 9" stroke-width="5.4"/></g></svg>
+        <div class="bt"><h1>geotrace</h1><p>photo location investigator</p></div>
+        <button class="iconbtn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><span class="ms">undo</span></button>
+        <button class="iconbtn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><span class="ms">redo</span></button>
+        <button class="iconbtn" id="theme" title="Colours and theme" aria-label="Colours and theme"><span class="ms">palette</span></button>
+      </header>
+      <div class="menu" id="palette" hidden>
+        <h4>Theme</h4>
+        <div class="seg" id="modes"><button data-mode="system">Auto</button><button data-mode="light"><span class="ms">light_mode</span>Light</button><button data-mode="dark"><span class="ms">dark_mode</span>Dark</button></div>
+        <h4>Colour</h4>
+        <div class="seeds" id="seeds"></div>
+        <label class="custom">Custom <input type="color" id="seed-custom"></label>
+      </div>
 
-    <!-- PHOTOS -->
-    <section class="panel" data-panel="photos">
+      <section class="panel" data-panel="photos">
+      <div class="ph"><h2>Photos</h2><p>What your photos give away, before you share them.</p></div>
       <div class="stats">
         <div><b id="st-photos">0</b><span>photos</span></div>
         <div><b id="st-located">0</b><span>with GPS</span></div>
@@ -41,13 +53,13 @@
       </div>
       <label class="drop" id="drop">
         <input type="file" id="files" multiple accept="image/*,.heic,.heif,.dng,.tif,.tiff,.geotrace">
-        <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span class="ms lg">add_photo_alternate</span>
         <b>Drop photos or a .geotrace project</b><span>JPEG · HEIC · PNG · WebP · TIFF, never uploaded</span>
       </label>
       <div class="btnrow">
-        <label class="btn">Add folder<input type="file" id="folder" webkitdirectory multiple hidden></label>
-        <button class="btn" id="demo">Demo photos</button>
-        <button class="btn quiet" id="clear" hidden>Clear</button>
+        <label class="btn tonal"><span class="ms">folder_open</span>Add folder<input type="file" id="folder" webkitdirectory multiple hidden></label>
+        <button class="btn outlined" id="demo"><span class="ms">photo_library</span>Demo photos</button>
+        <button class="btn text" id="clear" hidden>Clear</button>
       </div>
 
       <div class="card" id="report" hidden>
@@ -68,15 +80,15 @@
       </div>
     </section>
 
-    <!-- PLACES -->
-    <section class="panel" data-panel="places" hidden>
+      <section class="panel" data-panel="places" hidden>
+      <div class="ph"><h2>Places</h2><p>Mark pins with your own categories.</p></div>
       <div class="card">
         <div class="cardhead"><h3>Categories</h3><span class="hint" id="brush-hint"></span></div>
         <div id="cats"></div>
         <form id="newcat" class="newcat">
           <input id="catname" placeholder="New category, e.g. Home" maxlength="40" autocomplete="off">
           <input id="catcolor" type="color" value="#f5c518" title="Colour">
-          <button class="btn" type="submit">Add</button>
+          <button class="btn tonal" type="submit">Add</button>
         </form>
         <div class="swatches" id="swatches"></div>
       </div>
@@ -86,14 +98,32 @@
         <input id="pfilter" class="field" placeholder="Filter by name, note or category" autocomplete="off">
         <div class="dates">
           <label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label>
-          <button class="btn quiet" id="clear-dates" title="Clear dates">✕</button>
+          <button class="iconbtn" id="clear-dates" title="Clear dates"><span class="ms">close</span></button>
         </div>
         <div id="places"></div>
       </div>
     </section>
 
-    <!-- TOOLS -->
-    <section class="panel" data-panel="tools" hidden>
+      <section class="panel" data-panel="analyze" hidden>
+      <div class="ph"><h2>Analyze</h2><p>What someone could work out from these photos. Suggestions only. You decide what's true.</p></div>
+      <div id="an-empty" class="card"><p class="hint" style="margin:0">Add photos with dates and locations to analyse them.</p></div>
+      <div id="an-body" hidden>
+        <div class="card risk" id="an-report">
+          <div class="riskhead"><div class="dial" id="an-dial"><span id="an-score">0</span></div>
+            <div><h3>Exposure report</h3><p class="hint" id="an-sum"></p></div>
+            <button class="iconbtn" id="an-print" title="Print or save as PDF"><span class="ms">print</span></button></div>
+          <div id="an-items"></div>
+        </div>
+        <div class="card"><h3>Pattern of life</h3><div id="an-pol"></div>
+          <div class="punch" id="an-punch"></div></div>
+        <div class="card"><h3>Trips</h3><div id="an-trips"></div></div>
+        <div class="card"><h3>Longest stays</h3><div id="an-stays"></div></div>
+        <div class="card"><h3>Device &amp; edit forensics</h3><div id="an-forensics"></div></div>
+      </div>
+      </section>
+
+      <section class="panel" data-panel="tools" hidden>
+      <div class="ph"><h2>Tools</h2><p>Overlays, pins and measurements.</p></div>
       <div class="card">
         <h3>Map overlays</h3>
         <label class="switch"><input type="checkbox" id="ov-cones" checked><span></span>Camera direction cones</label>
@@ -104,17 +134,17 @@
       <div class="card">
         <h3>Draw &amp; measure</h3>
         <div class="toolgrid" id="toolgrid">
-          <button data-tool="pin"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z"/><path d="M12 7v5M9.5 9.5h5"/></svg>Pin</button>
-          <button data-tool="measure"><svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Measure</button>
-          <button data-tool="line"><svg viewBox="0 0 24 24"><path d="M4 18l6-8 4 5 6-9"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/></svg>Line</button>
-          <button data-tool="circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12h8"/></svg>Circle</button>
-          <button data-tool="area"><svg viewBox="0 0 24 24"><path d="M5 7l8-3 6 7-4 9-10-3z"/></svg>Area</button>
+          <button data-tool="pin"><span class="ms">push_pin</span>Pin</button>
+          <button data-tool="measure"><span class="ms">straighten</span>Measure</button>
+          <button data-tool="line"><span class="ms">polyline</span>Line</button>
+          <button data-tool="circle"><span class="ms">radio_button_unchecked</span>Circle</button>
+          <button data-tool="area"><span class="ms">pentagon</span>Area</button>
         </div>
         <p class="hint" id="tool-help">Pick a tool, then click on the map.</p>
         <div class="btnrow" id="tool-actions" hidden>
           <button class="btn primary" id="tool-finish">Finish</button>
-          <button class="btn quiet" id="tool-undo">Undo point</button>
-          <button class="btn quiet" id="tool-cancel">Cancel</button>
+          <button class="btn text" id="tool-undo">Undo point</button>
+          <button class="btn text" id="tool-cancel">Cancel</button>
         </div>
       </div>
       <div class="card">
@@ -123,8 +153,8 @@
       </div>
     </section>
 
-    <!-- STATS -->
-    <section class="panel" data-panel="stats" hidden>
+      <section class="panel" data-panel="stats" hidden>
+      <div class="ph"><h2>Stats</h2><p>When, where and with what.</p></div>
       <div id="stats-empty" class="card"><p class="hint" style="margin:0">Add photos with dates to see when and where they were taken.</p></div>
       <div id="stats-body" hidden>
         <div class="hero" id="hero"></div>
@@ -136,48 +166,48 @@
       </div>
     </section>
 
-    <!-- PROJECT -->
-    <section class="panel" data-panel="project" hidden>
+      <section class="panel" data-panel="project" hidden>
+      <div class="ph"><h2>Project</h2><p>Save, open and export your work.</p></div>
       <div class="card">
         <h3>Save</h3>
         <p class="hint">A <b>.geotrace</b> file holds everything: photos, pins, categories, notes and drawings. Open it again here (or drop it in) to continue.</p>
         <div class="btnrow">
-          <button class="btn primary" id="save-full">Save project with photos</button>
-          <button class="btn" id="save-light" title="Categories, pins, notes and drawings only">Without photos</button>
+          <button class="btn filled" id="save-full"><span class="ms">save</span>Save project with photos</button>
+          <button class="btn outlined" id="save-light" title="Categories, pins, notes and drawings only">Without photos</button>
         </div>
-        <div class="btnrow"><label class="btn">Open project…<input type="file" id="openproj" accept=".geotrace,.json,.zip" hidden></label></div>
+        <div class="btnrow"><label class="btn tonal"><span class="ms">file_open</span>Open project…<input type="file" id="openproj" accept=".geotrace,.json,.zip" hidden></label></div>
         <p class="hint" id="proj-info"></p>
       </div>
       <div class="card">
         <h3>Export map</h3>
         <div class="btnrow">
-          <button class="btn" data-export="kml" title="Import into Google My Maps or open in Google Earth">KML for Google</button>
-          <button class="btn" data-export="geojson">GeoJSON</button>
-          <button class="btn" data-export="csv">CSV</button>
+          <button class="btn outlined" data-export="kml" title="Import into Google My Maps or open in Google Earth">KML for Google</button>
+          <button class="btn outlined" data-export="geojson">GeoJSON</button>
+          <button class="btn outlined" data-export="csv">CSV</button>
         </div>
         <p class="hint">KML opens in Google Earth or imports into <a href="https://www.google.com/mymaps" target="_blank" rel="noopener">Google My Maps</a>; each category becomes a coloured folder.</p>
       </div>
       <div class="card">
         <h3>Privacy</h3>
         <p class="hint">Without a saved project, only your categories, pins, notes and drawings are remembered in this browser. Photos are kept only in the project files you save.</p>
-        <button class="btn danger" id="forget">Forget everything on this device</button>
+        <button class="btn danger" id="forget"><span class="ms">delete_forever</span>Forget everything on this device</button>
       </div>
       <p class="hint foot">Strip locations before sharing with <a href="https://zetatg.github.io/scrub/">scrub</a> · <a href="https://github.com/zetatg/geotrace">source</a></p>
     </section>
+    </div>
   </aside>
 
   <main class="mapwrap">
     <div id="map"></div>
-    <form class="search glass map-ui" id="search">
-      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <form class="search map-ui" id="search">
+      <span class="ms">search</span>
       <input id="q" placeholder="Search a place or paste coordinates" autocomplete="off" spellcheck="false">
-      <div class="results glass" id="results" hidden></div>
+      <div class="results" id="results" hidden></div>
     </form>
-    <div class="layers glass map-ui" id="layers"></div>
+    <div class="layers seg map-ui" id="layers"></div>
     <div class="toolbanner map-ui" id="toolbanner" hidden></div>
-    <div class="timeline glass map-ui" id="timeline" hidden>
-      <button id="play" class="playbtn" title="Play through photos in time order" aria-label="Play">
-        <svg viewBox="0 0 24 24" id="play-ico"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="timeline map-ui" id="timeline" hidden>
+      <button id="play" class="playbtn" title="Play through photos in time order" aria-label="Play"><span class="ms" id="play-ico">play_arrow</span></button>
       <div class="tl-main">
         <div class="tl-bars" id="tl-bars"></div>
         <input type="range" id="tl-pos" min="0" max="0" value="0" aria-label="Timeline position">
@@ -189,14 +219,15 @@
 </div>
 
 <div class="viewer" id="viewer" hidden>
-  <button class="v-close" id="v-close" aria-label="Close">✕</button>
-  <button class="v-nav v-prev" id="v-prev" aria-label="Previous">‹</button>
+  <button class="v-close iconbtn" id="v-close" aria-label="Close"><span class="ms">close</span></button>
+  <button class="v-nav v-prev" id="v-prev" aria-label="Previous"><span class="ms">chevron_left</span></button>
   <figure class="v-fig"><img id="v-img" alt=""><div class="v-noimg" id="v-noimg" hidden></div></figure>
   <aside class="v-meta"><h3 id="v-title"></h3><dl id="v-dl"></dl><div class="btnrow" id="v-actions"></div></aside>
-  <button class="v-nav v-next" id="v-next" aria-label="Next">›</button>
+  <button class="v-nav v-next" id="v-next" aria-label="Next"><span class="ms">chevron_right</span></button>
 </div>
 <div class="toast" id="toast" hidden></div>
 <div class="tip" id="tip" hidden></div>
+<div id="print-report"></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

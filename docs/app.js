@@ -3,6 +3,9 @@ import {
   toKml, toGeojson, toCsv, normalizeProject, blankProject, haversine, cluster, insights,
 } from "./geotrace.js";
 import { renderStats as drawCharts } from "./charts.js";
+import { apply as applyScheme, SEEDS, scheme } from "./theme.js";
+import { patternOfLife, tripsAndStays, forensics, exposure, jpegSize, when } from "./analysis.js";
+import { heicUrl } from "./heic.js";
 import { SlippyMap, LAYERS } from "./map.js";
 import { writeZip, readZip } from "./zip.js";
 import * as overlays from "./overlays.js";
@@ -24,6 +27,7 @@ const TOOL_HELP = {
 
 // ---------------------------------------------------------------- state
 let photos = [];            // {name, ...meta, bytes, url, thumbUrl}
+const dims = {};            // name -> measured pixel / thumbnail sizes, for forensics
 let located = [];           // photos after hand-set positions, with lat/lon
 let places = [];
 let project = loadProject();
@@ -36,8 +40,10 @@ const hidden = new Set();
 const history = { undo: [], redo: [], key: null, at: 0 };
 const mobile = () => matchMedia("(max-width: 860px)").matches;
 
-const theme = () => document.documentElement.dataset.theme || "dark";
-const map = new SlippyMap($("map"), { layer: theme() === "light" ? "light" : "dark", center: [43.238, 76.889], zoom: 5 });
+const prefs = (() => { try { return JSON.parse(localStorage.getItem("geotrace-look") || "{}"); } catch { return {}; } })();
+let seed = prefs.seed || SEEDS[0][1], mode = prefs.mode || "system";
+let isDark = applyScheme(seed, mode);
+const map = new SlippyMap($("map"), { layer: isDark ? "dark" : "light", center: [43.238, 76.889], zoom: 5 });
 let clusteredAt = null;
 map.on(() => { if (map.zoom !== clusteredAt) renderMarkers(); positionPopup(); drawOverlays(); });
 map.onClick(onMapClick);
@@ -117,6 +123,30 @@ function download(name, blob) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function previewUrl(p) { return p.url || p.thumbUrl || null; }
+const isHeic = (p) => p.format === "HEIC" || p.format === "AVIF";
+// HEIC/AVIF: convert in the browser when first needed, then reuse.
+function ensurePreview(p) {
+  if (p.url) return Promise.resolve(p.url);
+  if (!isHeic(p) || !p.bytes) return Promise.resolve(p.thumbUrl || null);
+  if (!p.converting) p.converting = heicUrl(p.bytes).then((u) => { p.url = u; paintThumbs(p); return u; })
+    .catch((e) => { p.convertError = e.message; paintThumbs(p); return p.thumbUrl || null; });
+  return p.converting;
+}
+function paintThumbs(p) {
+  const u = p.url || p.thumbUrl;
+  for (const e of document.querySelectorAll(`[data-photo="${CSS.escape(p.name)}"]`)) {
+    e.classList.remove("loading");
+    if (u) e.style.backgroundImage = `url("${u}")`;
+    else if (!e.querySelector("span")) e.prepend(el("span", null, p.format));
+  }
+}
+function thumbInto(e, p) {
+  e.dataset.photo = p.name;
+  const u = previewUrl(p);
+  if (u) e.style.backgroundImage = `url("${u}")`;
+  if (!p.url && isHeic(p) && !p.convertError) { e.classList.add("loading"); ensurePreview(p); }
+  else if (!u) e.textContent = p.format;
+}
 
 // ---------------------------------------------------------------- loading
 async function addFiles(files) {
@@ -135,6 +165,8 @@ async function addPhoto(name, bytes) {
   const p = { name: uniqueName(name), ...meta, bytes };
   if (VIEWABLE.has(meta.format)) p.url = URL.createObjectURL(new Blob([bytes], { type: MIME[meta.format] }));
   if (thumb) p.thumbUrl = URL.createObjectURL(new Blob([thumb], { type: "image/jpeg" }));
+  const px = meta.format === "JPEG" ? jpegSize(bytes) : null, tx = thumb ? jpegSize(thumb) : null;
+  dims[p.name] = { ...(px ? { pixelW: px[0], pixelH: px[1] } : {}), ...(tx ? { thumbW: tx[0], thumbH: tx[1] } : {}) };
   photos.push(p);
 }
 
@@ -181,6 +213,7 @@ function refresh(fit = false) {
 }
 
 function renderInsights() {
+  renderAnalysis();
   drawCharts(insights(applyProject(photos, project), places, project), { placeTitle, placeById: (id) => places.find((p) => p.id === id) });
 }
 
@@ -226,8 +259,7 @@ function renderNoGps() {
   for (const p of list) {
     const manual = project.moved[p.name];
     const r = el("div", "nogps" + (placing === p.name ? " placing" : ""));
-    const th = el("div", "th"); const u = previewUrl(p);
-    if (u) th.style.backgroundImage = `url("${u}")`; else th.textContent = p.format;
+    const th = el("div", "th"); thumbInto(th, p);
     th.addEventListener("click", () => openViewer(photos, photos.indexOf(p), viewerApi));
     const b = el("button", "btn", placing === p.name ? "Click map…" : manual ? "Move" : "Place");
     b.addEventListener("click", () => startPlacing(placing === p.name ? null : p.name));
@@ -241,11 +273,11 @@ function renderGallery() {
   const box = $("gallery");
   box.replaceChildren();
   photos.forEach((p, i) => {
-    const b = el("button"); const u = previewUrl(p);
-    if (u) b.style.backgroundImage = `url("${u}")`; else b.textContent = p.format;
+    const b = el("button");
     b.title = p.name;
     const pl = placeOfPhoto(p.name);
-    if (pl) { const dot = el("i"); dot.style.background = colorOf(pl.id); b.append(dot); }
+    if (pl) { const dot = el("i"); dot.style.background = colorOf(pl.id); b.append(dot); b.dataset.dot = colorOf(pl.id); }
+    thumbInto(b, p);
     b.addEventListener("click", () => openViewer(photos, i, viewerApi));
     box.append(b);
   });
@@ -501,8 +533,8 @@ function openPopup(pid) {
   if (ph.length) {
     const th = el("div", "thumbs");
     for (const x of ph) {
-      const b = el("button"); const u = previewUrl(x);
-      if (u) b.style.backgroundImage = `url("${u}")`; else b.textContent = x.format;
+      const b = el("button");
+      thumbInto(b, x);
       b.title = x.name;
       b.addEventListener("click", () => openViewer(ph, ph.indexOf(x), viewerApi));
       th.append(b);
@@ -699,12 +731,12 @@ function goTo(i, pan = true) {
 function stopPlay() {
   if (tl.timer) clearInterval(tl.timer);
   tl.timer = null;
-  $("play-ico").innerHTML = '<path d="M8 5v14l11-7z"/>';
+  $("play-ico").textContent = "play_arrow";
 }
 $("play").addEventListener("click", () => {
   if (tl.timer) { stopPlay(); renderMarkers(); drawOverlays(); return; }
   if (tl.i >= tl.list.length - 1) tl.i = 0;
-  $("play-ico").innerHTML = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+  $("play-ico").textContent = "pause";
   tl.timer = 0;
   goTo(tl.i);
   tl.timer = setInterval(() => { if (tl.i >= tl.list.length - 1) { stopPlay(); renderMarkers(); drawOverlays(); } else goTo(tl.i + 1); }, 1400);
@@ -752,8 +784,140 @@ function offerPin(lat, lon, name) {
 }
 document.addEventListener("click", (e) => { if (!e.target.closest("#search")) $("results").hidden = true; });
 
+// ---------------------------------------------------------------- analyze
+let lastReport = null;
+function renderAnalysis() {
+  const applied = applyProject(photos, project);
+  const dated = applied.filter((p) => when(p.taken));
+  $("an-empty").hidden = dated.length > 0;
+  $("an-body").hidden = !dated.length;
+  if (!dated.length) { lastReport = null; return; }
+  const pattern = patternOfLife(applied, places);
+  const trips = tripsAndStays(applied, places, { homeId: pattern.home?.id });
+  const forensic = forensics(applied, dims);
+  const rep = exposure(applied, places, { pattern, trips, forensic });
+  lastReport = rep;
+  const byId = (id) => places.find((p) => p.id === id);
+  const fly = (id) => { const pl = byId(id); if (pl) { map.setView([pl.lat, pl.lon], Math.max(map.zoom, 15)); openPopup(pl.id); } };
+
+  // report
+  const dial = $("an-dial");
+  dial.style.setProperty("--p", rep.score);
+  dial.style.setProperty("--dc", rep.score >= 60 ? "var(--md-error)" : rep.score >= 30 ? "var(--md-tertiary)" : "var(--md-primary)");
+  $("an-score").textContent = rep.score;
+  $("an-sum").textContent = rep.score >= 60 ? "High exposure: strip metadata before sharing these." : rep.score >= 30 ? "Some exposure." : "Low exposure.";
+  const items = $("an-items"); items.replaceChildren();
+  const LV = { high: "warning", medium: "shield", low: "schedule" };
+  for (const it of rep.items) {
+    const r = el("div", "ri" + (it.place ? " clickable" : ""));
+    const lv = el("div", "lv " + it.level); lv.append(el("span", "ms", LV[it.level]));
+    const t = el("div"); t.append(el("b", null, it.title), el("p", null, it.detail), el("p", "fix", it.fix));
+    r.append(lv, t);
+    if (it.place) r.addEventListener("click", () => fly(it.place));
+    items.append(r);
+  }
+
+  // pattern of life
+  const pol = $("an-pol"); pol.replaceChildren();
+  const sugg = (kind, icon, x, label, evidence) => {
+    if (!x) return;
+    const row = el("div", "sugg"), ic = el("div", "ic"); ic.append(el("span", "ms", icon));
+    const pl = byId(x.id), named = pl && (pl.name || catOf(pl.id));
+    const tx = el("div", "tx"); tx.append(el("b", null, `Likely ${label}` + (named ? `: ${placeTitle(pl)}` : "")), el("span", null, `${x.lat.toFixed(4)}, ${x.lon.toFixed(4)} · ${evidence}`));
+    tx.style.cursor = "pointer"; tx.addEventListener("click", () => fly(x.id));
+    const sel = el("select"); sel.title = "Mark this place";
+    sel.append(new Option("Mark as…", ""));
+    for (const c of project.categories) sel.append(new Option(c.name, c.id));
+    sel.append(new Option(`＋ New “${label[0].toUpperCase() + label.slice(1)}”`, "__new"));
+    sel.value = "";
+    sel.addEventListener("change", () => {
+      if (!sel.value) return;
+      checkpoint(`mark as ${label}`);
+      const id = sel.value === "__new" ? addCategory(label[0].toUpperCase() + label.slice(1), kind === "home" ? PALETTE[0] : PALETTE[5]).id : sel.value;
+      project.assign[x.id] = id;
+      save(); refresh();
+    });
+    row.append(ic, tx, sel);
+    pol.append(row);
+  };
+  sugg("home", "home", pattern.home, "home", pattern.home && `${pattern.home.night} of ${pattern.home.dated} photos at night or weekends · ${pattern.home.days} day(s)`);
+  sugg("work", "work", pattern.work, "work / study", pattern.work && `${pattern.work.work} of ${pattern.work.dated} photos on weekdays 9–18 · ${pattern.work.days} day(s)`);
+  if (!pattern.home && !pattern.work) pol.append(el("p", "hint", "No repeating home or work pattern yet. It needs a few photos taken at the same place on different days."));
+  const punch = $("an-punch"); punch.replaceChildren();
+  const max = Math.max(1, ...pattern.grid.flat());
+  punch.append(el("span"));
+  for (let h = 0; h < 24; h++) punch.append(el("span", "hl", h % 6 === 0 ? String(h) : ""));
+  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((d, i) => {
+    punch.append(el("span", null, d));
+    for (let h = 0; h < 24; h++) {
+      const c = el("i"), n = pattern.grid[i][h];
+      if (n) c.style.background = `color-mix(in srgb, var(--md-primary) ${20 + 80 * n / max}%, transparent)`;
+      c.title = `${d} ${String(h).padStart(2, "0")}:00 · ${n} photo(s)`;
+      punch.append(c);
+    }
+  });
+
+  // trips
+  const tb = $("an-trips"); tb.replaceChildren();
+  if (!trips.trips.length) tb.append(el("p", "hint", "No trips: every photo is within 50 km of your most-photographed place."));
+  for (const t of trips.trips) {
+    const r = el("div", "trip"), ic = el("div", "ic"); ic.append(el("span", "ms", "flight"));
+    const tx = el("div");
+    tx.append(el("b", null, `${day(t.start)}${t.days > 1 ? " → " + day(t.end) : ""} · ${t.days} day(s)`),
+      el("span", null, `${t.photos.length} photo(s) · ${t.places.length} place(s) · up to ${t.farthestKm} km away`));
+    r.append(ic, tx);
+    r.addEventListener("click", () => {
+      $("from").value = day(t.start); $("to").value = day(t.end);
+      renderPlaces(); renderMarkers(); buildTimeline(); drawOverlays();
+      const pts = t.places.map(byId).filter(Boolean).map((p) => [p.lat, p.lon]);
+      if (pts.length) map.fitBounds(pts, 90, 15);
+      toast("Showing this trip. Clear the dates in Places to see everything.");
+    });
+    tb.append(r);
+  }
+
+  // stays
+  const sb = $("an-stays"); sb.replaceChildren();
+  const longest = trips.stays.filter((x) => x.photos.length > 1).sort((a, b) => b.minutes - a.minutes).slice(0, 6);
+  if (!longest.length) sb.append(el("p", "hint", "Stays appear when several photos in a row were taken at the same place."));
+  const dur = (m) => (m >= 2880 ? `${Math.round(m / 1440)} days` : m >= 120 ? `${Math.round(m / 60)} h` : `${m} min`);
+  for (const x of longest) {
+    const r = el("div", "trip"), ic = el("div", "ic"); ic.append(el("span", "ms", "schedule"));
+    const tx = el("div");
+    tx.append(el("b", null, `${placeTitle(byId(x.place) || { id: x.place })} · ${dur(x.minutes)}`), el("span", null, `${nice(x.start)} → ${nice(x.end)} · ${x.photos.length} photos`));
+    r.append(ic, tx);
+    r.addEventListener("click", () => fly(x.place));
+    sb.append(r);
+  }
+
+  // forensics
+  const fb = $("an-forensics"); fb.replaceChildren();
+  if (!forensic.photos.length) fb.append(el("p", "hint", "Nothing unusual: no edits, clock mismatches, re-saves or hidden originals found."));
+  for (const x of forensic.photos) {
+    const r = el("div", "fx"), ul = el("ul");
+    for (const f of x.flags) ul.append(el("li", f.level, f.text));
+    r.append(el("b", null, x.name), ul);
+    r.addEventListener("click", () => { const p = byName(x.name); if (p) openViewer(photos, photos.indexOf(p), viewerApi); });
+    fb.append(r);
+  }
+}
+$("an-print").addEventListener("click", () => {
+  if (!lastReport) return;
+  const pr = $("print-report"); pr.replaceChildren();
+  pr.append(el("h1", null, "geotrace exposure report"),
+    el("p", "sub", `${photos.length} photo(s) · exposure score ${lastReport.score}/100 · ${new Date().toISOString().slice(0, 10)}`));
+  for (const it of lastReport.items) {
+    const d = el("div", "it"), h = el("div");
+    h.append(el("span", "lv", it.level), el("b", null, it.title));
+    d.append(h, el("p", null, it.detail), el("p", "fix", "Fix: " + it.fix));
+    pr.append(d);
+  }
+  window.print();
+});
+
 // ---------------------------------------------------------------- viewer hooks
 const viewerApi = {
+  ensure: ensurePreview,
   show(p) { const pl = placeOfPhoto(p.name); if (!pl) return; closeViewer(); map.setView([pl.lat, pl.lon], Math.max(map.zoom, 16)); openPopup(pl.id); },
   place(p) { closeViewer(); switchTab("photos"); startPlacing(p.name); },
   reset(p) { delete project.moved[p.name]; refresh(); },
@@ -770,6 +934,7 @@ function switchTab(t) {
 for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => switchTab(b.dataset.tab));
 
 $("files").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
+$("fab-files").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
 $("folder").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
 $("openproj").addEventListener("change", (e) => { if (e.target.files[0]) addFiles(e.target.files); e.target.value = ""; });
 const drop = $("drop");
@@ -840,23 +1005,34 @@ for (const [id, L] of Object.entries(LAYERS)) {
   lay.append(b);
 }
 
-// ---------------------------------------------------------------- theme
-const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
-const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
-function applyTheme(t) {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem("geotrace-theme", t); } catch { /* fine */ }
-  $("theme-ico").innerHTML = t === "dark" ? SUN : MOON;
-  $("theme").title = t === "dark" ? "Switch to light" : "Switch to dark";
-  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#17171b" : "#f3f3f0";
-  if (map.layer !== "satellite") setLayer(t);
-  renderMarkers(); renderInsights();
+// ---------------------------------------------------------------- colours & theme (Material You)
+function savePrefs() { try { localStorage.setItem("geotrace-look", JSON.stringify({ seed, mode })); } catch { /* fine */ } }
+function setLook() {
+  const wasDark = isDark;
+  isDark = applyScheme(seed, mode);
+  savePrefs();
+  if (map.layer !== "satellite" && wasDark !== isDark) setLayer(isDark ? "dark" : "light");
+  for (const b of $("modes").children) b.classList.toggle("on", b.dataset.mode === mode);
+  for (const b of $("seeds").children) b.classList.toggle("on", b.dataset.seed === seed);
+  $("seed-custom").value = seed;
+  renderMarkers(); renderInsights(); drawOverlays();
 }
-$("theme").addEventListener("click", () => applyTheme(theme() === "dark" ? "light" : "dark"));
+for (const [name, hex] of SEEDS) {
+  const b = el("button"); b.dataset.seed = hex; b.title = name;
+  const s1 = scheme(hex, false), s2 = scheme(hex, true);
+  for (const c of [s1.primary, s2["primary-container"]]) { const i = el("i"); i.style.background = c; b.append(i); }
+  b.addEventListener("click", () => { seed = hex; setLook(); });
+  $("seeds").append(b);
+}
+for (const b of $("modes").children) b.addEventListener("click", () => { mode = b.dataset.mode; setLook(); });
+$("seed-custom").addEventListener("input", (e) => { seed = e.target.value; setLook(); });
+$("theme").addEventListener("click", (e) => { e.stopPropagation(); $("palette").hidden = !$("palette").hidden; });
+document.addEventListener("click", (e) => { if (!e.target.closest("#palette, #theme")) $("palette").hidden = true; });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (mode === "system") setLook(); });
 
 // ---------------------------------------------------------------- phone bottom sheet
-const side = document.querySelector(".side");
-const SNAP = () => [172, Math.round(innerHeight * 0.5), Math.round(innerHeight * 0.88)];
+const side = document.querySelector(".drawer");
+const SNAP = () => [150, Math.round((innerHeight - 80) * 0.5), Math.round((innerHeight - 80) * 0.9)];
 let sheet = 0;
 function setSheet(i) {
   sheet = Math.max(0, Math.min(2, i));
@@ -886,7 +1062,7 @@ function setSheet(i) {
 })();
 
 renderSwatches();
-applyTheme(theme());
+setLook();
 refresh();
 undoButtons();
 if (project.pins.length || project.drawings.length) map.fitBounds([...project.pins.map((p) => [p.lat, p.lon]), ...project.drawings.flatMap((d) => d.pts)]);

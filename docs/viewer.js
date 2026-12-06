@@ -2,7 +2,6 @@
 import { device } from "./geotrace.js";
 
 const $ = (id) => document.getElementById(id);
-const MIME = { HEIC: "image/heic", AVIF: "image/avif", TIFF: "image/tiff" };
 let list = [], i = 0, api = null, tempUrl = null;
 
 export const viewerOpen = () => !$("viewer").hidden;
@@ -18,17 +17,26 @@ function release() { if (tempUrl) { URL.revokeObjectURL(tempUrl); tempUrl = null
 function show() {
   const p = list[i];
   release();
-  const img = $("v-img"), no = $("v-noimg");
-  no.hidden = true; img.hidden = false;
-  let src = p.url;
-  if (!src && p.bytes && MIME[p.format]) src = tempUrl = URL.createObjectURL(new Blob([p.bytes], { type: MIME[p.format] })); // Safari shows HEIC
-  img.onerror = () => {
-    if (p.thumbUrl && img.src !== p.thumbUrl) { img.src = p.thumbUrl; return; }
+  const img = $("v-img"), no = $("v-noimg"), fig = img.parentElement;
+  no.hidden = true; img.hidden = false; fig.classList.remove("busy");
+  const nothing = () => {
     img.hidden = true; no.hidden = false;
-    no.textContent = `${p.format} can't be previewed in this browser. Its metadata is on the right.`;
+    no.textContent = p.convertError
+      ? `This ${p.format} photo couldn't be converted (${p.convertError}). Its metadata is on the right.`
+      : `${p.format} can't be previewed here. Its metadata is on the right.`;
   };
-  img.src = src || p.thumbUrl || "";
-  if (!src && !p.thumbUrl) img.onerror();
+  img.onerror = () => { if (p.thumbUrl && img.src !== p.thumbUrl) img.src = p.thumbUrl; else nothing(); };
+  if (p.url) img.src = p.url;
+  else if ((p.format === "HEIC" || p.format === "AVIF") && p.bytes && api.ensure) {
+    fig.classList.add("busy");
+    if (p.thumbUrl) img.src = p.thumbUrl; else img.removeAttribute("src");
+    api.ensure(p).then((u) => {
+      if (list[i] !== p) return;
+      fig.classList.remove("busy");
+      if (p.url) img.src = p.url; else if (u) img.src = u; else nothing();
+    });
+  } else if (p.thumbUrl) img.src = p.thumbUrl;
+  else nothing();
   $("v-title").textContent = `${p.name}  (${i + 1}/${list.length})`;
 
   const dl = $("v-dl"); dl.replaceChildren();

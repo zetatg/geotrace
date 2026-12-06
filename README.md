@@ -37,6 +37,20 @@ refuses tile requests that don't come from a website.
 - Pin popups have a note field, **Google Maps** and **Street View** links (Street View
   opens facing the camera's direction), *Move* to correct a position, and *Reset to GPS*.
 
+**Analyze tab** (suggestions about your own photos; you decide what's true)
+- **Exposure report:** a 0–100 score and a ranked list of what an outsider could learn: likely home and
+  workplace, exact GPS, your name in the files, camera serials, trips, routine and devices. Each item
+  has a fix. Print it or save it as a PDF.
+- **Pattern of life:** the place photographed most at night or on weekends (likely home) and the one
+  photographed most on weekdays 9–18 (likely work or study). *Mark as…* puts either into a category.
+  Includes a week × hour grid of when photos are taken.
+- **Trips & stays:** trips are runs of photos more than 50 km from home (split by 3+ day gaps), with
+  dates, days and distance. Click one to show only those dates. Stays are the longest runs of photos
+  at one place.
+- **Device & edit forensics:** flags editing apps, files saved again after shooting, camera clock vs
+  GPS time mismatches, resized photos, thumbnails cropped differently from the photo (they may still
+  show what was cut out), serials shared across devices, owner names and unset camera clocks.
+
 **Stats tab**
 - Distance travelled between photo spots, the time span, your most-photographed place,
   and the busiest hour.
@@ -75,8 +89,12 @@ refuses tile requests that don't come from a website.
   an API key.
 
 **Everywhere**
-- **Light and dark themes**, both pure black and white. The sun/moon button switches
-  between them.
+- **Material You design:** pick a colour (or your own) and every surface, button and chart is
+  generated from it, in light, dark or automatic mode. On desktop there's a navigation rail; on phones,
+  a bottom navigation bar.
+- **HEIC (iPhone) photos open in every browser.** Safari shows them natively. Elsewhere they're
+  converted to JPEG in your browser with [heic2any](https://github.com/alexcorvi/heic2any), fetched once
+  from jsDelivr. The photo itself is never uploaded.
 - **Undo / redo** (Ctrl+Z / Ctrl+Shift+Z) covers marking, categories, notes, pins, moves
   and drawings.
 - **On phones**, the map fills the screen and the panel is a bottom sheet you drag up or
@@ -89,7 +107,7 @@ allowed to publish, and never your own personal ones.
 
 **What's stored where:** photos stay in memory and in the .geotrace files you save.
 Categories, pins, notes and drawings (no photos) are also remembered in this browser.
-Nothing is ever uploaded. The only network calls are map tiles and place search.
+Nothing is ever uploaded. The only network calls are map tiles, place search, fonts and icons (Google Fonts) and, for HEIC photos, the converter library.
 
 ## CLI
 
@@ -145,8 +163,8 @@ geotrace/places.py      grouping into places, carry-over of categories, GeoJSON/
 geotrace/project.py     projects: your pins, hand-placed photos, drawings, measurements, .geotrace files
 geotrace/__main__.py    the CLI
 docs/                   the web page: app.js (UI), geotrace.js (port of the above + clustering & insights),
-                        map.js (map engine), overlays.js (cones, routes, drawings, heatmap), charts.js (stats),
-                        viewer.js, zip.js
+                        analysis.js (pattern of life, trips, forensics, exposure), theme.js (Material You colour),
+                        map.js (map engine), overlays.js, charts.js, viewer.js, heic.js, zip.js
 tests/                  Python + Node tests with full Python↔JS parity; make_fixtures.py builds the test photos,
                         bundles/ holds .geotrace files written by the browser and by Python
 ```

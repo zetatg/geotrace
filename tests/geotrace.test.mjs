@@ -103,3 +103,36 @@ test("insights: time span, months, hours, weekdays, devices, categories, distanc
   const empty = G.insights([], [], {});
   assert.equal(empty.days, 0); assert.deepEqual(empty.months, []);
 });
+
+test("analysis: pattern of life, trips & stays, forensics, exposure", async () => {
+  const A = await import("../docs/analysis.js");
+  const ph = G.applyProject(photos.filter((p) => p.format), {});
+  const pls = G.buildPlaces(ph, {});
+  const pol = A.patternOfLife(ph, pls);
+  assert.equal(pol.home.id, "43.2380,76.9455");      // park: evenings + a Sunday
+  assert.equal(pol.work.id, "43.2349,76.9095");      // campus: weekday daytime
+  assert.equal(pol.grid[5][21], 1);                   // Saturday 21:xx
+  const ts = A.tripsAndStays(ph, pls, { homeId: pol.home.id });
+  assert.equal(ts.trips.length, 2);                   // Astana (May) and Turkistan (June)
+  assert.deepEqual(ts.trips.map((t) => [t.start.slice(0, 10), t.days, t.photos.length]), [["2026:05:02", 1, 2], ["2026:06:20", 1, 1]]);
+  assert.ok(ts.trips[0].farthestKm > 900);
+  assert.ok(ts.stays.some((s) => s.photos.length === 3 && s.place === "43.2349,76.9095"));
+  const sizes = {};
+  for (const n of ["cafe.jpg", "park-evening-2.jpg"]) {
+    const [, thumb] = G.readWithThumb(new Uint8Array(readFileSync(new URL(n, FX))));
+    const [pw, ph2] = A.jpegSize(new Uint8Array(readFileSync(new URL(n, FX))));
+    sizes[n] = { pixelW: pw, pixelH: ph2, ...(thumb ? { thumbW: A.jpegSize(thumb)[0], thumbH: A.jpegSize(thumb)[1] } : {}) };
+  }
+  assert.deepEqual(sizes["cafe.jpg"], { pixelW: 320, pixelH: 240 });
+  const fx = A.forensics(ph, sizes);
+  const flags = Object.fromEntries(fx.photos.map((x) => [x.name, x.flags.map((f) => f.code)]));
+  assert.deepEqual(flags["astana-baiterek.jpg"], ["edited", "owner"]);
+  assert.deepEqual(flags["cafe.jpg"], ["resized"]);
+  assert.deepEqual(fx.serials, [{ serial: "082021001234", devices: ["Canon EOS R6"] }]);
+  const tampered = A.forensics([{ name: "x", taken: "2026:01:01 12:00:00", offset: "+05:00", gps_time: "2026-01-01 09:00:00 UTC", modified: "2026:01:02 10:00:00" }]);
+  assert.deepEqual(tampered.photos[0].flags.map((f) => f.code), ["resaved", "clock"]);
+  const rep = A.exposure(ph, pls, { pattern: pol, trips: ts, forensic: fx });
+  assert.deepEqual(rep.items.slice(0, 4).map((i) => i.code), ["home", "work", "gps", "owner"]);
+  assert.ok(rep.score > 50 && rep.score <= 100);
+  assert.equal(A.jpegSize(new Uint8Array([1, 2, 3])), null);
+});
